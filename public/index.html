@@ -852,6 +852,22 @@ body{font-family:var(--f-body);letter-spacing:-.005em}
 .cx-fx>div{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.cx-fx b{font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}.cx-fx small{font-size:11px;font-weight:500;color:var(--ink-3)}
 .cx-fx .btn{height:28px;width:28px;padding:0}.cx-fx b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cx-hint{display:block;font-size:11.5px;font-weight:600;color:var(--accent-text);text-align:right;min-height:14px}
+
+.bq-btns{margin-left:auto;display:inline-flex;gap:6px}.bq-sec h4 .bq-btns .bq-new{margin-left:0}
+.bcv-ph{height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border:1px dashed var(--line-strong);border-radius:10px;color:var(--ink-3);font-size:13px;font-weight:600;background:var(--surface-2)}
+.bz{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;flex-direction:column;gap:12px;padding:16px 20px calc(20px + env(safe-area-inset-bottom,0px));animation:dlg-fade 160ms ease}
+.bz-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.bz-who{display:flex;flex-direction:column;min-width:0}.bz-who strong{font-size:18px;font-weight:800}.bz-who span{font-size:12.5px;color:var(--ink-3)}
+.bz-hint{margin-left:auto;font-size:12px;color:var(--ink-3)}
+.bz .bcv{flex:1;height:auto;min-height:0}
+body.bz-open{overflow:hidden}
+.bn-h{position:absolute;right:-7px;top:50%;width:13px;height:13px;margin-top:-6.5px;border-radius:50%;background:var(--surface);border:2px solid var(--accent);cursor:crosshair;opacity:0;transition:opacity .15s ease,transform .15s ease;touch-action:none;z-index:2}
+.bn:hover .bn-h,.bn.sel .bn-h{opacity:1}.bn-h:hover{transform:scale(1.25)}
+@media (pointer:coarse){.bn-h{opacity:1;width:18px;height:18px;margin-top:-9px;right:-10px}}
+.bcv-lines path.pa{fill:none}
+.bcv-lines path.lk{fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:6 4}
+.bcv-lines path.tmp{fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:3 4}
+.bcv.linking .bn{cursor:copy}.bcv.linking .bn:hover,.bn.link-hover{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparent);border-color:var(--accent)}
+@media (max-width:700px){.bz{padding:12px}.bz-hint{display:none}.bq-btns .bq-big{padding:0 8px}}
 </style>
 
 <section class="auth" id="auth" hidden>
@@ -1095,9 +1111,10 @@ function render(){if((S.nav==="team"||S.nav==="stock"||S.nav==="calc")&&boardBus
   else if(S.nav==="projects")v.innerHTML=renderProjects();
   else if(S.nav==="notes")v.innerHTML=renderNotes();
   else if(S.nav==="mindmap")MM.mountOrUpdate(v);
-  else if(S.nav==="team"){v.innerHTML=renderTeam();boardAfter()}
+  else if(S.nav==="team"){v.innerHTML=renderTeam();boardAfter();if(S.bLink)$$(".bcv").forEach(c=>c.classList.add("linking"))}
   else if(S.nav==="calc"){v.innerHTML=renderCalc();calcFxPaint();calcPaint();loadFx()}
   else if(S.nav==="stock"){const ae=document.activeElement,pos=ae&&ae.id==="sf-q"?ae.selectionStart:null;v.innerHTML=renderStock();if(pos!=null){const n=$("#sf-q");if(n){n.focus({preventScroll:true});try{n.setSelectionRange(pos,pos)}catch(_){}}}stockSeedCheck()}
+  document.body.classList.toggle("bz-open",S.nav==="team"&&!!S.bigBoard);
   if(S.nav==="projects")WR.mount();
   if(!$("#search-results").hidden)renderSearch();
 }
@@ -1362,14 +1379,14 @@ function renderTeam(){const me=myMember(),pl=projects();
     return `<section class="bq ${mine?"mine":""}" style="--ac:${col(themeColor(who.color),"#13C8E8")}">
       <header class="bq-head">${avatar(who,38)}<div class="bq-who"><strong>${esc(name)}${mine?"<em>나</em>":""}</strong><span>${m?esc(m.role||"직무 미정"):"가입 전"}</span></div>
         <div class="bq-cnt"><span><b>${cnt("doing")}</b>진행</span><span><b>${cnt("wait")}</b>대기</span><span><b>${cnt("done")}</b>완료</span></div></header>
-      <div class="bq-sec"><h4>하는 업무 <span class="hint">빈 곳 더블클릭 · 끌어서 이동 · Tab 하위 업무</span><button class="btn primary sm bq-new" data-bn-new="${esc(name)}" ${me?"":"disabled"}>${icon("plus",13)} 업무</button></h4>
-        <div class="bcv" data-bcv="${esc(name)}"><div class="bcv-stage"><svg class="bcv-lines" aria-hidden="true"></svg>${bnNodes(tasks,name,pl)}</div>${tasks.length?"":`<p class="bcv-empty">${matchMedia("(pointer:coarse)").matches?"+ 업무 버튼으로 업무를 추가해보세요":"빈 곳을 더블클릭해서 업무를 적어보세요"}</p>`}</div></div>
+      <div class="bq-sec"><h4>하는 업무 <span class="hint">빈 곳 더블클릭 · 끌어서 이동 · Tab 하위 업무</span><span class="bq-btns"><button class="btn primary sm bq-new" data-bn-new="${esc(name)}" ${me?"":"disabled"}>${icon("plus",13)} 업무</button><button class="btn sm bq-big" data-bn-big="${esc(name)}">${icon("expand",13)} 크게보기</button></span></h4>
+        ${S.bigBoard===name?`<div class="bcv-ph">${icon("expand",16)} 크게보기에서 편집 중입니다<button class="btn sm" data-bn-big-close>작게 보기</button></div>`:bcvHTML(name,tasks,pl)}</div>
       <div class="bq-sec"><h4>메모 남기기 <span class="dir">${me?`${esc(me.name)} → ${mine?"전체 팀원":esc(name)}`:"로그인 필요"}</span></h4>
         <form class="bq-form bq-memo" data-memo-person="${esc(name)}"><input name="text" maxlength="500" placeholder="${mine?"팀 전체에게 남길 메모":esc(name)+"에게 남길 메모"}" aria-label="${esc(name)}에게 메모" ${me?"":"disabled"}><button class="btn sm" ${me?"":"disabled"}>보내기</button></form>
         ${memos.length?`<ul class="bq-memos">${memos.slice(0,3).map(memoRow).join("")}</ul>${memos.length>3?`<p class="bq-more">외 ${memos.length-3}개 · 아래 메모 기록에서 확인</p>`:""}`:`<p class="bq-empty">${esc(name)}에게 온 메모가 없습니다.</p>`}</div>
     </section>`};
   return `${loadingNote()}<div class="sec-head"><div><h2>업무현황</h2><p>각자 하는 업무와 서로에게 남긴 메모를 한 판에서 확인합니다. 상태 칸을 누르면 대기 → 진행 중 → 완료로 바뀝니다.</p></div></div>
-  <div class="board" data-n="${boardPeople().length}">${boardPeople().map(quad).join("")}</div>${renderTeamLog()}`}
+  <div class="board" data-n="${boardPeople().length}">${boardPeople().map(quad).join("")}</div>${renderTeamLog()}${bigBoardHTML()}`}
 /* --- 업무현황: free canvas (mind-map style) --- */
 function bnLayout(tasks){const pos=new Map();let slot=0;const kidsPlaced=new Map();
   const list=tasks.slice().sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
@@ -1378,18 +1395,25 @@ function bnLayout(tasks){const pos=new Map();let slot=0;const kidsPlaced=new Map
     if(pp){const k=kidsPlaced.get(t.parentId)||0;kidsPlaced.set(t.parentId,k+1);pos.set(t.id,{x:pp.x+200,y:pp.y+k*64})}
     else if(pass===2||!t.parentId||!tasks.some(x=>x.id===t.parentId)){pos.set(t.id,{x:16+(slot%2)*200,y:16+Math.floor(slot/2)*72});slot++}});
   return pos}
+function bcvHTML(name,tasks,pl){return `<div class="bcv" data-bcv="${esc(name)}"><div class="bcv-stage"><svg class="bcv-lines" aria-hidden="true"></svg>${bnNodes(tasks,name,pl)}</div>${tasks.length?"":`<p class="bcv-empty">${matchMedia("(pointer:coarse)").matches?"+ 업무 버튼으로 업무를 추가해보세요":"빈 곳을 더블클릭해서 업무를 적어보세요"}</p>`}</div>`}
+function bigBoardHTML(){const name=S.bigBoard;if(!name)return "";if(!boardPeople().includes(name)){S.bigBoard=null;return ""}
+  const me=myMember(),m=memberByName(name),pl=projects(),ord={doing:0,wait:1,done:2};
+  const tasks=S.tasks.filter(t=>t.person===name).sort((a,b)=>(ord[a.status]??1)-(ord[b.status]??1)||(b.createdAt||0)-(a.createdAt||0));
+  const cnt=k=>tasks.filter(t=>(t.status||"wait")===k).length;
+  return `<div class="bz" role="dialog" aria-modal="true" aria-label="${esc(name)} 업무 크게보기"><div class="bz-head">${avatar(m||{name},40)}<div class="bz-who"><strong>${esc(name)}</strong><span>하는 업무 · 진행 ${cnt("doing")} · 대기 ${cnt("wait")} · 완료 ${cnt("done")}</span></div>
+    <span class="bz-hint">빈 곳 더블클릭으로 추가 · 끌어서 이동 · Tab 하위 업무 · 오른쪽 점을 끌어 다른 업무와 연결</span>
+    <button class="btn primary" data-bn-new="${esc(name)}" ${me?"":"disabled"}>${icon("plus",14)} 업무</button><button class="btn" data-bn-big-close>${icon("x",14)} 닫기</button></div>${bcvHTML(name,tasks,pl)}</div>`}
 function bnNodes(tasks,name,pl){const pos=bnLayout(tasks);
   return tasks.map(t=>{const st=TASK_ST[t.status]?t.status:"wait",p=pl.find(x=>x.id===t.projectId),by=t.createdBy&&t.createdBy!==name?t.createdBy:"",xy=pos.get(t.id),sel=S.bsel===t.id;
     const par=t.parentId&&tasks.some(x=>x.id===t.parentId)?t.parentId:"";
-    return `<div class="bn st-${st}${sel?" sel":""}" data-bn="${esc(t.id)}" data-parent="${esc(par)}" style="left:${Math.round(xy.x)}px;top:${Math.round(xy.y)}px" tabindex="0" aria-label="${esc(t.title)} · ${TASK_ST[st].l}"><button class="bn-st" data-task-cycle="${esc(t.id)}" title="눌러서 상태 변경">${TASK_ST[st].l}</button><div class="bn-t">${esc(t.title)}</div>${p||by?`<div class="bn-meta">${p?`<span class="chip-mini" style="--c:${p.color}"><i></i>${esc(p.name)}</span>`:""}${by?`<span class="bn-by">${esc(by)} 추가</span>`:""}</div>`:""}${sel?bnTools(t.id):""}</div>`}).join("")}
-function bnLines(cv){const st=cv.querySelector(".bcv-stage"),svg=st.querySelector(".bcv-lines");if(!svg)return;const nodes=new Map([...st.querySelectorAll(".bn[data-bn]")].map(n=>[n.dataset.bn,n]));let d="";
-  nodes.forEach(n=>{const p=n.dataset.parent&&nodes.get(n.dataset.parent);if(!p)return;
-    const a={x:p.offsetLeft+p.offsetWidth/2,y:p.offsetTop+p.offsetHeight/2},b={x:n.offsetLeft+n.offsetWidth/2,y:n.offsetTop+n.offsetHeight/2};
-    const overlapX=n.offsetLeft<p.offsetLeft+p.offsetWidth&&n.offsetLeft+n.offsetWidth>p.offsetLeft;
-    if(overlapX){const down=b.y>=a.y,sy=down?p.offsetTop+p.offsetHeight:p.offsetTop,ey=down?n.offsetTop:n.offsetTop+n.offsetHeight,my=(sy+ey)/2;d+=`M${a.x} ${sy}C${a.x} ${my} ${b.x} ${my} ${b.x} ${ey}`;return}
-    const right=b.x>=a.x,sx=right?p.offsetLeft+p.offsetWidth:p.offsetLeft,ex=right?n.offsetLeft:n.offsetLeft+n.offsetWidth,mx=(sx+ex)/2;
-    d+=`M${sx} ${a.y}C${mx} ${a.y} ${mx} ${b.y} ${ex} ${b.y}`});
-  svg.innerHTML=d?`<path d="${d}"/>`:""}
+    return `<div class="bn st-${st}${sel?" sel":""}" data-bn="${esc(t.id)}" data-parent="${esc(par)}" data-links="${esc((t.links||[]).filter(id=>id!==t.id&&tasks.some(x=>x.id===id)).join(","))}" style="left:${Math.round(xy.x)}px;top:${Math.round(xy.y)}px" tabindex="0" aria-label="${esc(t.title)} · ${TASK_ST[st].l}"><button class="bn-st" data-task-cycle="${esc(t.id)}" title="눌러서 상태 변경">${TASK_ST[st].l}</button><div class="bn-t">${esc(t.title)}</div>${p||by?`<div class="bn-meta">${p?`<span class="chip-mini" style="--c:${p.color}"><i></i>${esc(p.name)}</span>`:""}${by?`<span class="bn-by">${esc(by)} 추가</span>`:""}</div>`:""}<span class="bn-h" title="끌어서 다른 업무와 연결"></span>${sel?bnTools(t.id):""}</div>`}).join("")}
+function bnSeg(p,n){const a={x:p.offsetLeft+p.offsetWidth/2,y:p.offsetTop+p.offsetHeight/2},b={x:n.offsetLeft+n.offsetWidth/2,y:n.offsetTop+n.offsetHeight/2};
+  const overlapX=n.offsetLeft<p.offsetLeft+p.offsetWidth&&n.offsetLeft+n.offsetWidth>p.offsetLeft;
+  if(overlapX){const down=b.y>=a.y,sy=down?p.offsetTop+p.offsetHeight:p.offsetTop,ey=down?n.offsetTop:n.offsetTop+n.offsetHeight,my=(sy+ey)/2;return `M${a.x} ${sy}C${a.x} ${my} ${b.x} ${my} ${b.x} ${ey}`}
+  const right=b.x>=a.x,sx=right?p.offsetLeft+p.offsetWidth:p.offsetLeft,ex=right?n.offsetLeft:n.offsetLeft+n.offsetWidth,mx=(sx+ex)/2;return `M${sx} ${a.y}C${mx} ${a.y} ${mx} ${b.y} ${ex} ${b.y}`}
+function bnLines(cv,tmp){const st=cv.querySelector(".bcv-stage"),svg=st.querySelector(".bcv-lines");if(!svg)return;const nodes=new Map([...st.querySelectorAll(".bn[data-bn]")].map(n=>[n.dataset.bn,n]));let d="",l="";
+  nodes.forEach(n=>{const p=n.dataset.parent&&nodes.get(n.dataset.parent);if(p)d+=bnSeg(p,n);(n.dataset.links||"").split(",").filter(Boolean).forEach(id=>{const t=nodes.get(id);if(t)l+=bnSeg(n,t)})});
+  svg.innerHTML=(d?`<path class="pa" d="${d}"/>`:"")+(l?`<path class="lk" d="${l}"/>`:"")+(tmp?`<path class="tmp" d="${tmp}"/>`:"")}
 function boardAfter(){$$(".bcv").forEach(cv=>{const st=cv.querySelector(".bcv-stage");let w=cv.clientWidth,h=cv.clientHeight;
   st.querySelectorAll(".bn").forEach(n=>{w=Math.max(w,n.offsetLeft+n.offsetWidth+60);h=Math.max(h,n.offsetTop+n.offsetHeight+60)});st.style.width=w+"px";st.style.height=h+"px";bnLines(cv)})}
 window.addEventListener("resize",()=>{if(S.nav==="team")boardAfter()});
@@ -1404,16 +1428,32 @@ function bnDraft(name,x,y,parentId){const me=myMember();if(!me){toast("로그인
   boardAfter();el.scrollIntoView({block:"nearest",inline:"nearest"});
   bnEdit(el,v=>{el.remove();if(v){const id=uid("t");S.bsel=id;put("tasks",{id,person:name,title:v.slice(0,300),status:"wait",projectId:"",parentId:parentId||"",x:Math.max(4,Math.round(x)),y:Math.max(4,Math.round(y)),createdBy:me.name,createdAt:Date.now(),updatedAt:Date.now()})}render()})}
 function bnNew(name){const cv=$(`[data-bcv="${CSS.escape(name)}"]`);if(!cv)return;let y=16;cv.querySelectorAll(".bn[data-bn]").forEach(n=>{if(n.offsetLeft<200)y=Math.max(y,n.offsetTop+n.offsetHeight+16)});
-  cv.closest(".bq").scrollIntoView({behavior:"smooth",block:"nearest"});bnDraft(name,16,y,"")}
+  const q=cv.closest(".bq");if(q)q.scrollIntoView({behavior:"smooth",block:"nearest"});bnDraft(name,16,y,"")}
 function bnChild(id){const t=S.tasks.find(x=>x.id===id),n=$(`.bn[data-bn="${CSS.escape(id)}"]`);if(!t||!n)return;
   const k=S.tasks.filter(x=>x.parentId===id).length;bnDraft(t.person,n.offsetLeft+n.offsetWidth+48,n.offsetTop+k*64,id)}
 function bnEditExisting(id){const t=S.tasks.find(x=>x.id===id),n=$(`.bn[data-bn="${CSS.escape(id)}"]`);if(!t||!n)return;
   bnEdit(n,v=>{if(v&&v!==t.title)put("tasks",{...t,title:v.slice(0,300),updatedAt:Date.now()});render()})}
 async function bnDelete(id,ask=true){const t=S.tasks.find(x=>x.id===id);if(!t)return;if(ask&&!await askConfirm(`‘${t.title}’ 업무를 삭제할까요?${S.tasks.some(x=>x.parentId===id)?" 하위 업무는 남습니다.":""}`))return;
-  for(const c of S.tasks.filter(x=>x.parentId===id))put("tasks",{...c,parentId:t.parentId||"",updatedAt:Date.now()});if(S.bsel===id)S.bsel=null;remove("tasks",id);toast("업무를 삭제했습니다")}
-function bnTools(id){return `<div class="bn-tools"><button data-bn-child="${esc(id)}">+ 하위</button><button data-bn-edit="${esc(id)}">편집</button><button data-task-del="${esc(id)}">삭제</button></div>`}
+  for(const c of S.tasks.filter(x=>x.parentId===id))put("tasks",{...c,parentId:t.parentId||"",updatedAt:Date.now()});for(const c of S.tasks.filter(x=>Array.isArray(x.links)&&x.links.includes(id)))put("tasks",{...c,links:c.links.filter(y=>y!==id),updatedAt:Date.now()});if(S.bsel===id)S.bsel=null;remove("tasks",id);toast("업무를 삭제했습니다")}
+function bnTools(id){return `<div class="bn-tools"><button data-bn-child="${esc(id)}">+ 하위</button><button data-bn-edit="${esc(id)}">편집</button><button data-bn-link="${esc(id)}">연결</button><button data-task-del="${esc(id)}">삭제</button></div>`}
 function bnSelect(id){S.bsel=id||null;$$(".bn.sel").forEach(n=>{n.classList.remove("sel");const tl=n.querySelector(".bn-tools");if(tl)tl.parentNode.removeChild(tl)});
   const n=id&&$(`.bn[data-bn="${CSS.escape(id)}"]`);if(n){n.classList.add("sel");n.insertAdjacentHTML("beforeend",bnTools(id));n.focus({preventScroll:true})}}
+function bnToggleLink(a,b){if(!a||!b||a===b)return;const ta=S.tasks.find(x=>x.id===a),tb=S.tasks.find(x=>x.id===b);if(!ta||!tb)return;
+  if(ta.person!==tb.person){toast("같은 사람의 업무끼리만 연결할 수 있습니다.");return}
+  const has=(t,id)=>Array.isArray(t.links)&&t.links.includes(id);
+  if(has(ta,b))put("tasks",{...ta,links:ta.links.filter(x=>x!==b),updatedAt:Date.now()});else if(has(tb,a))put("tasks",{...tb,links:tb.links.filter(x=>x!==a),updatedAt:Date.now()});
+  else{put("tasks",{...ta,links:[...(ta.links||[]),b],updatedAt:Date.now()});toast(`‘${ta.title}’ ↔ ‘${tb.title}’ 연결했습니다`);return}
+  toast("연결을 해제했습니다")}
+function bnLinkMode(id){S.bLink=id;$$(".bcv").forEach(c=>c.classList.toggle("linking",!!id));if(id)toast("연결할 업무를 누르세요. 이미 연결된 업무를 누르면 해제됩니다. (Esc 취소)")}
+let BL=null;
+document.addEventListener("pointerdown",e=>{if(e.button!==0)return;const h=e.target.closest(".bn-h");if(!h)return;const n=h.closest(".bn[data-bn]");if(!n)return;e.preventDefault();e.stopPropagation();
+  const cv=n.closest(".bcv");BL={from:n.dataset.bn,n,cv,st:cv.querySelector(".bcv-stage")};S.boardDrag=true;try{h.setPointerCapture(e.pointerId)}catch(_){}},true);
+document.addEventListener("pointermove",e=>{if(!BL)return;const r=BL.st.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,n=BL.n,sx=n.offsetLeft+n.offsetWidth,sy=n.offsetTop+n.offsetHeight/2,mx=(sx+x)/2;
+  $$(".bn.link-hover",BL.cv).forEach(z=>z.classList.remove("link-hover"));const over=document.elementFromPoint(e.clientX,e.clientY);const t=over&&over.closest&&over.closest(".bn[data-bn]");if(t&&t!==n&&BL.cv.contains(t))t.classList.add("link-hover");
+  bnLines(BL.cv,`M${sx} ${sy}C${mx} ${sy} ${mx} ${y} ${x} ${y}`)});
+const blUp=e=>{if(!BL)return;const b=BL;BL=null;S.boardDrag=false;$$(".bn.link-hover").forEach(z=>z.classList.remove("link-hover"));const over=e&&document.elementFromPoint(e.clientX,e.clientY);const t=over&&over.closest&&over.closest(".bn[data-bn]");
+  if(t&&t.dataset.bn!==b.from&&b.cv.contains(t))bnToggleLink(b.from,t.dataset.bn);bnLines(b.cv)};
+document.addEventListener("pointerup",blUp,true);document.addEventListener("pointercancel",blUp,true);
 let BD=null;
 document.addEventListener("pointerdown",e=>{if(e.button!==0)return;const n=e.target.closest(".bn[data-bn]");if(!n||n.classList.contains("draft")||e.target.closest("button,[contenteditable=true],select,a"))return;
   BD={n,id:n.dataset.bn,sx:e.clientX,sy:e.clientY,ox:n.offsetLeft,oy:n.offsetTop,moved:false,cv:n.closest(".bcv")};S.boardDrag=true;try{n.setPointerCapture(e.pointerId)}catch(_){}});
@@ -1421,6 +1461,7 @@ document.addEventListener("pointermove",e=>{if(!BD)return;const dx=e.clientX-BD.
   BD.n.style.left=Math.max(0,BD.ox+dx)+"px";BD.n.style.top=Math.max(0,BD.oy+dy)+"px";bnLines(BD.cv)});
 const bnUp=()=>{if(!BD)return;const d=BD;BD=null;S.boardDrag=false;d.n.classList.remove("drag");
   if(d.moved){const t=S.tasks.find(x=>x.id===d.id);if(t)put("tasks",{...t,x:d.n.offsetLeft,y:d.n.offsetTop,updatedAt:Date.now()});else render()}
+  else if(S.bLink&&S.bLink!==d.id){const from=S.bLink;bnLinkMode(null);bnToggleLink(from,d.id)}
   else bnSelect(d.id)};
 document.addEventListener("pointerup",bnUp);document.addEventListener("pointercancel",bnUp);
 document.addEventListener("dblclick",e=>{const cv=e.target.closest(".bcv");if(!cv)return;const n=e.target.closest(".bn[data-bn]");
@@ -1428,7 +1469,9 @@ document.addEventListener("dblclick",e=>{const cv=e.target.closest(".bcv");if(!c
   const live=$(`[data-bcv="${CSS.escape(cv.dataset.bcv)}"]`)||cv,r=live.querySelector(".bcv-stage").getBoundingClientRect();bnDraft(cv.dataset.bcv,e.clientX-r.left-50,e.clientY-r.top-20,"")});
 document.addEventListener("keydown",e=>{if(S.nav!=="team"||!S.bsel)return;const a=document.activeElement;if(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))return;if(dlg.open||$("#confirm").open)return;
   if(e.key==="Tab"){e.preventDefault();bnChild(S.bsel)}else if(e.key==="Enter"||e.key==="F2"){e.preventDefault();bnEditExisting(S.bsel)}
-  else if(e.key==="Delete"||e.key==="Backspace"){e.preventDefault();bnDelete(S.bsel)}else if(e.key==="Escape")bnSelect(null)});
+  else if(e.key==="Delete"||e.key==="Backspace"){e.preventDefault();bnDelete(S.bsel)}else if(e.key==="Escape"){if(S.bLink)bnLinkMode(null);else bnSelect(null)}});
+document.addEventListener("keydown",e=>{if(S.nav!=="team"||e.key!=="Escape")return;const a=document.activeElement;if(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))return;if(dlg.open||$("#confirm").open)return;
+  if(S.bLink){bnLinkMode(null);return}if(S.bigBoard&&!S.bsel){S.bigBoard=null;render()}});
 async function boardSubmit(f){const me=myMember();if(!me){toast("로그인 후 사용할 수 있습니다.");return}
   const inp=f.querySelector("input");const v=inp.value.trim();if(!v){inp.focus();return}
   if(f.dataset.addTask){const name=f.dataset.addTask;const proj=f.querySelector("select");
@@ -1867,6 +1910,9 @@ document.addEventListener("click",async e=>{
   if(a("[data-new-memo]")){openMemoDialog();return}
   if((el=a("[data-task-cycle]"))){const t=S.tasks.find(x=>x.id===el.dataset.taskCycle);if(t){const cur=TASK_ST[t.status]?t.status:"wait";put("tasks",{...t,status:TASK_ST[cur].n,updatedAt:Date.now()})}return}
   if((el=a("[data-task-del]"))){bnDelete(el.dataset.taskDel);return}
+  if((el=a("[data-bn-big]"))){S.bigBoard=el.dataset.bnBig;S.bsel=null;render();return}
+  if(a("[data-bn-big-close]")){S.bigBoard=null;render();return}
+  if((el=a("[data-bn-link]"))){bnLinkMode(el.dataset.bnLink);return}
   if((el=a("[data-bn-new]"))){bnNew(el.dataset.bnNew);return}
   if((el=a("[data-bn-child]"))){bnChild(el.dataset.bnChild);return}
   if((el=a("[data-bn-edit]"))){bnEditExisting(el.dataset.bnEdit);return}
