@@ -1027,6 +1027,131 @@ dialog::backdrop{background:rgba(29,36,51,.22);-webkit-backdrop-filter:blur(3px)
 /* small text keeps AA contrast; large numbers use the brand red/green */
 .neg{color:var(--danger-ink)!important}.cx-save.saved,.stk tfoot td.profit,.cx-block b.pos{color:var(--ok-ink)}
 .btn.primary,.btn.primary:hover:not(:disabled){background-color:#5268D9}
+
+/* =================== 원가계산기 · 집중 리디자인 =================== */
+.cz-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.cz-head h2{font:800 26px/1.1 var(--f-display);letter-spacing:-.025em}
+.cz-head p{color:var(--ink-2);font-size:13.5px}.cz-head p b{color:var(--ink);font-weight:700}
+/* floating glass toolbar: saved calcs + actions */
+.cz-bar-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding:6px;border:1px solid var(--glass-line);border-radius:16px;background:var(--glass);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);box-shadow:var(--glass-edge),0 6px 18px -10px rgba(29,36,51,.2)}
+.cz-tabs{background:transparent;border:0;box-shadow:none;padding:0;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.cz-tabs::-webkit-scrollbar{display:none}
+.cz-tabs button{height:32px;padding:0 14px;white-space:nowrap;font-size:13.5px}
+.cz-acts{margin-left:auto;display:flex;align-items:center;gap:6px}
+.cz-savewrap{font-size:12px;color:var(--ink-3);padding:0 6px;min-width:52px;text-align:right}
+/* 1순위 — summary strip (glass, one surface, dividers only) */
+.cz-sum{display:grid;grid-template-columns:1.35fr 1fr 1fr 1.2fr;align-items:stretch;margin-bottom:14px;border:1px solid var(--glass-line);border-radius:18px;
+  background:linear-gradient(180deg,rgba(255,255,255,.86),rgba(255,255,255,.7));-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);box-shadow:var(--glass-edge),var(--glass-shadow);overflow:hidden}
+.cz-m{display:flex;flex-direction:column;gap:2px;padding:14px 18px;min-width:0}
+.cz-m+.cz-m{border-left:1px solid var(--line)}
+.cz-m>span{font-size:12.5px;font-weight:600;color:var(--ink-2);display:flex;align-items:center;gap:6px}
+.cz-m b{font-size:20px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;border-radius:6px}
+.cz-m small{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.cz-m1 b{font-size:26px}
+.cz-m1.pos b{color:#1D5E4B}.cz-m1.neg b{color:var(--danger-ink)}.cz-m1.none b{color:var(--ink-3)}
+.cz-m1.pos{background:linear-gradient(180deg,rgba(38,134,106,.08),rgba(38,134,106,.03))}.cz-m1.neg{background:linear-gradient(180deg,rgba(217,79,79,.09),rgba(217,79,79,.03))}
+.cz-state{font-style:normal;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px}
+.cz-state.pos{background:rgba(38,134,106,.14);color:var(--ok-ink)}.cz-state.neg{background:rgba(217,79,79,.14);color:var(--danger-ink)}.cz-state.none{background:var(--surface-2);color:var(--ink-3)}
+.cz-m b.neg{color:var(--danger-ink)}
+.cz-issues{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 18px;border-top:1px solid var(--line);background:rgba(197,138,50,.08);font-size:12.5px;font-weight:600;color:#8A5E1C}
+.cz-issues button{border:0;background:#fff;border-radius:99px;padding:2px 10px;font-weight:700;color:#8A5E1C;box-shadow:inset 0 0 0 1px rgba(197,138,50,.35)}
+.cz-issues button:hover{background:#FFF8EC}
+/* layout 65 / 35 */
+.cz-layout{display:grid;grid-template-columns:minmax(0,65fr) minmax(320px,35fr);gap:16px;align-items:start}
+/* left — one solid surface, groups separated by hairlines */
+.cz-form{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 2px rgba(29,36,51,.04);overflow:hidden}
+.cz-g+.cz-g{border-top:1px solid var(--line)}
+.cz-gh{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;padding:13px 16px;text-align:left;cursor:pointer;transition:background-color .12s ease}
+.cz-gh:hover{background:#F8F9FB}
+.cz-chev{color:var(--ink-3);flex:none;transition:transform 220ms var(--ease-spring)}
+.cz-g.open .cz-chev{transform:rotate(90deg);color:var(--ink-2)}
+.cz-gt{font-size:14.5px;font-weight:700;color:var(--ink)}
+.cz-gs{font-size:11.5px;font-weight:600;color:var(--ink-3);padding:1px 8px;border-radius:99px;background:var(--surface-2)}
+.cz-gs.ok{color:var(--accent-text);background:var(--accent-soft)}
+.cz-gs.warn{color:#8A5E1C;background:rgba(197,138,50,.13)}
+.cz-gs.bad{color:var(--danger-ink);background:rgba(217,79,79,.12)}
+.cz-gv{margin-left:auto;font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink-2);white-space:nowrap}
+.cz-g.open .cz-gv{color:var(--ink)}
+.cz-gb{overflow:hidden}
+.cz-gin{padding:0 16px 10px 40px}
+/* rows: label and value on one line, minimal chrome until hover/focus */
+.cz-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,220px);align-items:center;gap:12px;min-height:42px;padding:3px 0;border-top:1px solid #F0F2F5}
+.cz-row:first-child{border-top:0}
+.cz-l{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--ink-2);min-width:0}
+.cz-row.req .cz-l{color:var(--ink);font-weight:600}
+.cz-unit-tag{font-style:normal;font-size:11px;font-weight:600;color:var(--ink-3);background:var(--surface-2);padding:0 6px;border-radius:5px;white-space:nowrap}
+.cz-req{font-size:10.5px;font-weight:700;color:var(--accent-text);background:var(--accent-soft);padding:0 6px;border-radius:5px}
+.cz-v{position:relative;display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0}
+.cz-in{width:100%;height:34px;border:1px solid transparent;border-radius:8px;background:#F5F7FA;color:var(--ink);font:inherit;font-size:14px;font-weight:600;padding:0 44px 0 10px;text-align:right;font-variant-numeric:tabular-nums;transition:background-color .12s ease,border-color .12s ease,box-shadow .12s ease}
+.cz-in::placeholder{color:#B4BBC8;font-weight:500}
+.cz-row:hover .cz-in,.cz-crow:hover .cz-in{border-color:var(--line);background:#fff}
+.cz-in:focus{outline:none;background:#fff;border-color:var(--accent);box-shadow:0 0 0 3px rgba(82,104,217,.16)}
+.cz-row.req .cz-in{background:#fff;border-color:var(--line)}
+.cz-v em{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal;font-size:12px;font-weight:600;color:var(--ink-3);pointer-events:none;max-width:40px;overflow:hidden;white-space:nowrap}
+.cz-v .cx-hint{position:absolute;right:0;top:100%;font-size:11px;margin-top:1px}
+.cz-row:has(.cx-hint:not(:empty)){padding-bottom:16px}
+select.cz-in{padding:0 10px;text-align:left;text-align-last:right;font-weight:600;cursor:pointer}
+.cz-text{text-align:left;padding-right:10px;font-weight:500}
+.cz-textrow{grid-template-columns:minmax(0,160px) minmax(0,1fr)}
+.cz-row.bad .cz-in,.cz-crow.bad .cz-in{border-color:var(--danger);background:#FFF7F7;box-shadow:0 0 0 3px rgba(217,79,79,.12)}
+.cz-row.bad .cz-l::after{content:"숫자만 입력";font-size:11px;font-weight:700;color:var(--danger-ink)}
+.cz-fxrow .cx-fx{width:100%;min-height:34px;border-radius:8px}
+.cz-togrow .cz-v{justify-content:flex-end}.cz-togrow small{font-size:12px;color:var(--ink-3);order:-1;text-align:right}
+.cz-sw{position:relative;display:inline-flex;width:40px;height:24px;flex:none}
+.cz-sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}
+.cz-sw i{position:absolute;inset:0;border-radius:99px;background:#D5DAE3;transition:background-color .18s ease}
+.cz-sw i::after{content:"";position:absolute;left:2px;top:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(29,36,51,.25);transition:transform 220ms var(--ease-spring)}
+.cz-sw input:checked+i{background:var(--accent)}.cz-sw input:checked+i::after{transform:translateX(16px)}
+.cz-sw input:focus-visible+i{outline:2px solid var(--accent);outline-offset:2px}
+/* custom rows */
+.cz-crow{display:grid;grid-template-columns:minmax(120px,1.3fr) minmax(110px,1fr) minmax(150px,1.2fr) minmax(96px,.8fr) 30px;gap:8px;align-items:center;padding:5px 0;border-top:1px solid #F0F2F5}
+.cz-crow:first-child{border-top:0}
+.cz-crow select.cz-in{text-align-last:left;font-weight:500;font-size:13px}
+.cz-x{width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--ink-3);display:grid;place-items:center}
+.cz-x:hover{background:#FFF1F1;color:var(--danger-ink)}
+.cz-addrow{display:flex;align-items:center;gap:10px;padding:8px 0 4px;font-size:12px;color:var(--ink-3);flex-wrap:wrap}
+.cz-foot{padding:10px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3);background:#FAFBFC}
+/* right — solid result panel */
+.cz-side{position:sticky;top:76px}
+.cz-panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 2px rgba(29,36,51,.04);padding:16px}
+.cz-panel h3{display:flex;justify-content:space-between;align-items:baseline;font-size:14.5px;font-weight:800;margin-bottom:10px}.cz-panel h3 span{font-size:12px;font-weight:600;color:var(--ink-3)}
+.cz-wf{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.cz-wf li{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:10px;font-size:13px}
+.cz-wf li>span{color:var(--ink-2);font-weight:600}
+.cz-wf li>b{font-variant-numeric:tabular-nums;font-weight:700;min-width:76px;text-align:right;border-radius:5px;padding:0 2px}
+.cz-wbar{position:relative;height:10px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.cz-wbar>i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;transition:width 300ms var(--ease-spring)}
+.cz-wf .base .cz-wbar>i{background:#C9D0E6}.cz-wf .cost .cz-wbar>i{background:#4A5368}.cz-wf .sell .cz-wbar>i{background:#AEB8E9}.cz-wf .pos .cz-wbar>i{background:var(--ok)}.cz-wf .neg .cz-wbar>i{background:var(--danger)}
+.cz-wf li.pos>b{color:var(--ok-ink)}.cz-wf li.neg>b{color:var(--danger-ink)}
+.cz-wf li:last-child{padding-top:7px;border-top:1px dashed var(--line)}
+.cz-wfnote{margin:8px 0 12px;font-size:12px;color:var(--ink-3)}
+.cz-kv{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:4px}
+.cz-kv div{display:flex;flex-direction:column;padding:9px 0}.cz-kv div+div{padding-left:12px;border-left:1px solid var(--line)}
+.cz-kv span{font-size:11.5px;color:var(--ink-3);font-weight:600}.cz-kv b{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.cz-det{border-bottom:1px solid var(--line)}
+.cz-det:last-child{border-bottom:0}
+.cz-det summary{display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;padding:10px 0;font-size:13px;font-weight:700;color:var(--ink)}
+.cz-det summary::-webkit-details-marker{display:none}
+.cz-det summary::before{content:"";width:6px;height:6px;border-right:1.8px solid var(--ink-3);border-bottom:1.8px solid var(--ink-3);transform:rotate(-45deg);transition:transform 200ms var(--ease-spring);margin-right:2px}
+.cz-det[open] summary::before{transform:rotate(45deg)}
+.cz-det summary b{margin-left:auto;font-variant-numeric:tabular-nums}
+.cz-lines{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column}
+.cz-lines li{display:grid;grid-template-columns:minmax(0,1fr) 48px auto;align-items:center;gap:10px;padding:4px 0;font-size:12.5px}
+.cz-guide li{grid-template-columns:minmax(0,1fr) auto}
+.cz-ln{color:var(--ink-2);min-width:0}.cz-ln small{display:block;font-size:11px;color:var(--ink-3)}
+.cz-lines b{font-weight:700;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}.cz-lines b.plus{color:var(--ok-ink)}.cz-lines b.pos{color:var(--ok-ink)}
+.cz-mini{height:4px;border-radius:99px;background:var(--surface-2);position:relative;overflow:hidden}
+.cz-mini::after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--w);background:#9AA3B5;border-radius:99px}
+.cz-lines li.cu .cz-ln::after{content:"직접";margin-left:6px;font-size:10.5px;font-weight:700;color:#8A5E1C;background:#FBF3E6;padding:0 5px;border-radius:4px}
+.cz-lines li.hl{background:var(--accent-soft);border-radius:8px;padding:5px 8px;margin:2px -8px}
+.cz-lines li.none{color:var(--ink-3);display:block}
+/* responsive: results never cover the form on small screens */
+@media (max-width:1180px){.cz-layout{grid-template-columns:minmax(0,1fr)}.cz-side{position:static}.cz-sum{grid-template-columns:1fr 1fr}.cz-m:nth-child(3){border-left:0}.cz-m:nth-child(n+3){border-top:1px solid var(--line)}}
+@media (max-width:700px){.cz-head p{font-size:12.5px}.cz-bar-top{border-radius:14px}.cz-acts{margin-left:0;width:100%;justify-content:flex-end}.cz-m{padding:11px 13px}.cz-m b{font-size:17px}.cz-m1 b{font-size:20px}
+  .cz-gin{padding:0 12px 8px 12px}.cz-gh{padding:12px}.cz-row{grid-template-columns:minmax(0,1fr) minmax(130px,46%)}.cz-textrow{grid-template-columns:minmax(0,90px) minmax(0,1fr)}
+  .cz-crow{grid-template-columns:1fr 1fr 30px}.cz-crow>input.cz-text{grid-column:1/-1}.cz-crow select{grid-column:span 1}}
+@media (prefers-reduced-motion:reduce){.cz-chev,.cz-wbar>i,.cz-sw i::after,.cz-det summary::before{transition:none}}
+.cz-fxrow #cx-fxbox{flex:1;display:flex;flex-direction:column;align-items:flex-end;line-height:1.2;min-width:0}.cz-fxrow #cx-fxbox b{font-size:13.5px}.cz-fxrow #cx-fxbox small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.cz-fxrow .cx-fx{padding:3px 4px 3px 10px;background:#F5F7FA;border:1px solid transparent}
 </style>
 
 <section class="auth" id="auth" hidden>
@@ -1922,42 +2047,95 @@ function calcCompute(c){const v=c.v||{},n=k=>toF(v[k]),q=Math.max(1,n("qty")||1)
   const bep=pctTot<1?fixed/(1-pctTot):NaN,tgt=n("target"),tgtSale=pctTot+tgt/100<1?fixed/(1-pctTot-tgt/100):NaN;
   return {q,po,fx,L,landed,sale,list,sell,profit,ivat,margin:sale?profit/sale*100:NaN,costRate:sale?landed/sale*100:NaN,markup:landed?profit/landed*100:NaN,bep,bepList:toList(bep),tgt,tgtSale,tgtList:toList(tgtSale),
     total:{rev:sale*q,inv:landed*q,profit:profit*q}}}
-function renderCalc(){const c=cxCur(),me=myMember(),list=S.calcs.slice().sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
-  const head=`${loadingNote()}<div class="sec-head"><div><h2>원가계산기</h2><p>원가부터 환율·물류·삼자물류·패키지·할인·수수료까지 넣으면 오른쪽에 개당 이익과 마진이 바로 정리됩니다. 계산은 팀원과 함께 저장됩니다.</p></div></div>
-    <div class="cx-tabs">${list.map(x=>`<button class="chip ${c&&x.id===c.id?"active":""}" data-cx-open="${esc(x.id)}">${esc((x.v&&x.v.name)||"이름 없는 계산")}</button>`).join("")}<button class="chip cx-newchip" data-cx-new ${me?"":"disabled"}>${icon("plus",13)} 새 계산</button></div>`;
-  if(!c)return head+`<div class="panel"><div class="empty-block"><strong>아직 저장된 계산이 없습니다</strong><span>‘새 계산’을 누르면 기본값이 채워진 계산표가 만들어집니다.</span><button class="btn primary sm" data-cx-new ${me?"":"disabled"}>${icon("plus",14)} 새 계산 만들기</button></div></div>`;
-  const v=c.v||{},ro=me?"":"disabled",cur=v.currency||"KRW";
-  const field=f=>{const [sec,k,label,type,unit,ph]=f;
-    if(type==="cur")return `<label class="cx-f"><span>${label}</span><select class="cx-in" data-cx="${k}" ${ro}>${CX_CUR.map(x=>`<option value="${x}" ${x===cur?"selected":""}>${x} · ${CX_CUR_NAME[x]}</option>`).join("")}</select></label>`;
-    if(type==="fxauto")return `<div class="cx-f"><span>${label}</span><div class="cx-fx"><div id="cx-fxbox"></div><button type="button" class="btn sm ghost" data-cx-fx title="환율 다시 불러오기">${icon("swap",14)}</button></div></div>`;
-    if(type==="tog")return `<label class="cx-f cx-tog"><input type="checkbox" class="cx-in" data-cx="${k}" ${v[k]?"checked":""} ${ro}><span>${label}<small>체크하면 판매가의 1/11을 부가세로 빼고 계산합니다</small></span></label>`;
-    if(type==="text")return `<label class="cx-f ${k==="name"?"wide":""}"><span>${label}</span><input class="cx-in" data-cx="${k}" value="${esc(v[k]??"")}" placeholder="${esc(ph||"")}" maxlength="60" ${ro}></label>`;
-    const u=unit==="통화"?"원":unit,hide=false;
-    const isFx=unit==="통화"&&cur!=="KRW";
-    return `<label class="cx-f ${hide?"off":""}"><span>${label}</span><div class="cx-ib"><input class="cx-in" data-cx="${k}" inputmode="decimal" value="${esc(v[k]??"")}" placeholder="${esc(ph||"0")}" ${ro}><em>${esc(isFx?CX_SYM[cur]||cur:u)}</em></div>${isFx?`<small class="cx-hint" id="cx-hint-${k}"></small>`:""}</label>`};
-  const secs=CX_SECS.map(([id,title,desc])=>{
-    if(id==="custom")return `<section class="panel cx-sec"><header><h3><span class="cx-tag ${CX_TAG[id][1]}">${CX_TAG[id][0]}</span>${title}</h3>${desc?`<p>${desc}</p>`:""}</header><div class="cx-custom">${(c.custom||[]).map(x=>`<div class="cx-row" data-row="${esc(x.id)}"><input class="cx-in" data-cxc="label" data-id="${esc(x.id)}" value="${esc(x.label||"")}" placeholder="항목 이름 (예: 촬영비, 검수비)" ${ro}><div class="cx-ib"><input class="cx-in" data-cxc="amount" data-id="${esc(x.id)}" inputmode="decimal" value="${esc(x.amount??"")}" placeholder="0" ${ro}><em>${x.kind==="pct"?"%":x.kind==="fx"?esc(CX_SYM[cur]||cur):"원"}</em></div><select class="cx-in" data-cxc="kind" data-id="${esc(x.id)}" ${ro}>${CX_KIND.map(([k,l])=>`<option value="${k}" ${k===(x.kind||"unit")?"selected":""}>${l}</option>`).join("")}</select><select class="cx-in" data-cxc="group" data-id="${esc(x.id)}" ${ro} ${x.kind==="pct"?"disabled":""}><option value="cost" ${x.group!=="sell"?"selected":""}>원가에 포함</option><option value="sell" ${x.group==="sell"?"selected":""}>판매 비용</option></select><button class="stk-del" data-cx-del-row="${esc(x.id)}" aria-label="항목 삭제" ${ro}>${icon("trash",13)}</button></div>`).join("")||`<p class="cx-empty">아직 직접 추가한 항목이 없습니다.</p>`}
-      <button class="btn sm" data-cx-add-row ${ro}>${icon("plus",13)} 항목 추가</button></div></section>`;
-    return `<section class="panel cx-sec"><header><h3><span class="cx-tag ${CX_TAG[id][1]}">${CX_TAG[id][0]}</span>${title}</h3>${desc?`<p>${desc}</p>`:""}</header><div class="cx-grid">${CX_F.filter(f=>f[0]===id).map(field).join("")}</div></section>`}).join("");
-  return head+`<div class="cx-layout"><div class="cx-main">${secs}<div class="cx-actions"><button class="btn" data-cx-dup ${ro}>${icon("plus",13)} 이 계산 복제</button><button class="btn ghost danger-t" data-cx-del ${ro}>${icon("trash",13)} 이 계산 삭제</button><span class="muted">${esc(c.createdBy||"")} 작성 · ${fmtTime(c.updatedAt)} 저장</span></div></div><aside class="cx-side" id="cx-side"></aside></div>`}
-function calcPaint(){const c=cxCur(),el=$("#cx-side");if(!c||!el)return;const r=calcCompute(c),v=c.v||{};
-  const good=r.profit>=0,share=x=>r.sale>0?Math.max(0,x)/r.sale*100:0;
-  const bw=[Math.min(100,share(r.landed)),Math.min(100-Math.min(100,share(r.landed)),share(r.sell)),Math.max(0,100-share(r.landed)-share(r.sell))],pb=CXT.bar||bw;CXT.barNext=bw;
-  const bar=r.sale>0?`<div class="cx-bar" aria-label="판매가 구성"><i class="c" style="width:${pb[0]}%"></i><i class="s" style="width:${pb[1]}%"></i><i class="p" style="width:${pb[2]}%"></i></div><div class="cx-legend"><span><b class="c"></b>원가 ${pctS(r.costRate)}</span><span><b class="s"></b>판매 비용 ${pctS(r.sale?r.sell/r.sale*100:NaN)}</span><span><b class="p"></b>이익 ${pctS(r.margin)}</span></div>`:"";
-  const rows=g=>r.L.filter(x=>x.g===g).map(x=>`<li class="${x.custom?"cu":""}"><span>${esc(x.label)}${x.note?`<small>${esc(x.note)}</small>`:""}</span><b class="${x.amt<0?"plus":""}">${x.amt<0?"+":""}${wonR(Math.abs(x.amt))}</b></li>`).join("");
-  el.innerHTML=`<div class="panel cx-sum"><div class="cx-sum-h"><strong>${esc(v.name||"이름 없는 계산")}</strong><span>개당 기준 · <em class="cx-save ${S.cxSave||"saved"}">${S.cxSave==="saving"?"저장 중…":"저장됨"}</em></span></div>
-    <div class="cx-hero ${good?"pos-bg":"neg-bg"}"><span>개당 순이익 · ${good?"수익":"손실"}</span><b data-tw="profit" data-val="${r.profit}" data-fmt="won">${wonR(r.profit)}원</b><em data-tw="margin" data-val="${Number.isFinite(r.margin)?r.margin:""}" data-fmt="pct">마진율 ${pctS(r.margin)}</em></div>
-    ${bar}
-    <div class="cx-kpi"><div><span>실판매가</span><b data-tw="sale" data-val="${r.sale}" data-fmt="num">${wonR(r.sale)}</b></div><div><span>개당 원가</span><b data-tw="landed" data-val="${r.landed}" data-fmt="num">${wonR(r.landed)}</b></div><div><span>판매 비용</span><b data-tw="sell" data-val="${r.sell}" data-fmt="num">${wonR(r.sell)}</b></div><div><span>마크업</span><b data-tw="markup" data-val="${Number.isFinite(r.markup)?r.markup:""}" data-fmt="pctb">${pctS(r.markup)}</b></div></div>
-    <button class="btn sm cx-toggle" data-cx-more>${S.cxMore?"간단히 보기":"자세히 보기 (원가 구성 · 가격 가이드)"}</button><div class="cx-more ${S.cxMore?"open":""}">
-    <div class="cx-block"><h4>원가 구성 <b>${wonR(r.landed)}</b></h4><ul>${rows("cost")||`<li class="none">매입 단가를 넣어주세요</li>`}</ul></div>
-    <div class="cx-block"><h4>판매 비용 <b>${wonR(r.sell)}</b></h4><ul>${rows("sell")||`<li class="none">수수료·배송비를 넣으면 여기에 정리됩니다</li>`}</ul></div>
-    <div class="cx-block cx-rec"><h4>가격 가이드</h4><ul>
-      <li><span>손익분기 판매가<small>이익 0원이 되는 실판매가</small></span><b>${Number.isFinite(r.bep)?wonR(r.bep):"–"}</b></li>
-      <li><span>손익분기 정가<small>지금 할인 조건 기준</small></span><b>${Number.isFinite(r.bepList)?wonR(r.bepList):"–"}</b></li>
-      <li class="hl"><span>목표 마진 ${pctS(r.tgt)} 판매가</span><b>${Number.isFinite(r.tgtSale)?wonR(r.tgtSale):"–"}</b></li>
-      <li class="hl"><span>목표 마진 ${pctS(r.tgt)} 정가</span><b>${Number.isFinite(r.tgtList)?wonR(r.tgtList):"–"}</b></li></ul></div>
-    <div class="cx-block"><h4>입고 ${wonR(r.q)}개 기준</h4><ul><li><span>총 매출</span><b>${wonR(r.total.rev)}</b></li><li><span>총 투입 원가</span><b>${wonR(r.total.inv)}</b></li><li class="hl"><span>총 이익</span><b class="${r.total.profit<0?"neg":"pos"}" data-tw="tprofit" data-val="${r.total.profit}" data-fmt="num">${wonR(r.total.profit)}</b></li>${r.ivat?`<li><span>수입 부가세 (선납 · 환급)<small>원가에는 넣지 않았습니다</small></span><b>${wonR(r.ivat*r.q)}</b></li>`:""}</ul></div></div></div>`;cxMotion(el)}
+/* ---- 원가계산기 화면 (구조·표시 전용: 계산은 calcCompute 그대로) ---- */
+const CZ_GROUPS=[
+ {id:"basic",title:"상품 기본 정보",keys:["name","qty","perOrder","memo"],open:true},
+ {id:"price",title:"판매가 · 할인",keys:["listPrice","discPct","discWon","coupon","bundle","point"],open:true},
+ {id:"buy",title:"매입 · 원가",keys:["currency","fx","unitCost","localShip","agentFee","fxFee","moq"],open:true},
+ {id:"fee",title:"판매 수수료 · 배송",keys:["platform","payFee","ad","shipCost","shipPaid"],open:true},
+ {id:"import",title:"수입 · 통관",keys:["duty","importVat","customsFee","cert","insurance"]},
+ {id:"logi",title:"물류 · 3PL",keys:["freight","domestic","tplIn","tplStore","tplPick","tplPack"]},
+ {id:"pack",title:"패키지 · 포장",keys:["box","label","insert","gift","outbox","defect"]},
+ {id:"etc",title:"반품 · 부가세 · 목표 마진",keys:["returnRate","returnCost","cs","vatOn","target"]},
+ {id:"custom",title:"직접 추가한 항목",keys:[]}];
+const CZ_REQ=new Set(["qty","unitCost","listPrice"]);
+const CZ_LINE={"매입가 (원화)":"buy","현지 운송비":"buy","구매대행 수수료":"buy","환전 · 송금 수수료":"buy","샘플 · 금형비":"buy","적하 보험료":"import","관세":"import","통관 수수료":"import","인증 · 검사비":"import","국제 물류비":"logi","국내 입고 운송비":"logi","3PL 입고비":"logi","3PL 보관비":"logi","3PL 출고 · 피킹비":"logi","3PL 합포장비":"logi","박스 · 포장재":"pack","라벨 · 스티커":"pack","설명서 · 카드":"pack","사은품":"pack","택배 박스 · 완충재":"pack","불량 · 파손 손실":"pack","판매 수수료":"fee","결제 수수료":"fee","광고비":"fee","배송비 부담":"fee","배송비 차익":"fee","적립금 · 포인트":"price","반품 손실":"etc","CS · 인건비":"etc"};
+const czLineGroup=x=>x.custom?"custom":CZ_LINE[x.label]||(x.label.startsWith("부가세")?"etc":x.g==="sell"?"fee":"buy");
+const CZ_F=new Map(CX_F.map(f=>[f[1],f]));
+try{S.czOpen=JSON.parse(localStorage.getItem("kitsbase:czOpen")||"null")}catch(e){}
+function czIsOpen(g,c){if(S.czOpen&&g.id in S.czOpen)return !!S.czOpen[g.id];return g.id==="custom"?!!(c&&(c.custom||[]).length):!!g.open}
+const czBad=v=>{const t=String(v??"").trim();return t!==""&&t!=="-"&&!/^-?[\d,]*\.?\d*$/.test(t)};
+function czStatus(g,c){const v=c.v||{};if(g.id==="custom"){const rows=c.custom||[];return {filled:rows.filter(x=>toF(x.amount)).length,total:rows.length,bad:rows.filter(x=>czBad(x.amount)).length,miss:0}}
+  const ks=g.keys.filter(k=>{const f=CZ_F.get(k);return f&&f[3]==="n"});
+  return {filled:ks.filter(k=>toF(v[k])).length,total:ks.length,bad:ks.filter(k=>czBad(v[k])).length,miss:g.keys.filter(k=>CZ_REQ.has(k)&&!toF(v[k])).length}}
+function czSplit(label){const m=label.match(/^(.*?)\s*\(([^)]+)\)$/);return m?[m[1],m[2]]:[label,""]}
+const CZ_CHEV='<svg class="cz-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+function renderCalc(){const c=cxCur(),me=myMember(),list=S.calcs.slice().sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)),ro=me?"":"disabled";
+  const tabs=`<div class="cz-bar-top"><div class="seg cz-tabs" data-seg-key="calc-tabs" role="tablist" aria-label="저장된 계산">${list.map(x=>`<button class="${c&&x.id===c.id?"active":""}" data-cx-open="${esc(x.id)}" role="tab" aria-selected="${c&&x.id===c.id}">${esc((x.v&&x.v.name)||"이름 없는 계산")}</button>`).join("")}</div>
+    <div class="cz-acts">${c?`<span class="cz-savewrap"><em class="cx-save ${S.cxSave||"saved"}">${S.cxSave==="saving"?"저장 중…":"저장됨"}</em></span><button class="btn sm ghost" data-cx-dup ${ro} title="이 계산 복제">${icon("copy",14)} 복제</button><button class="btn sm ghost danger-t" data-cx-del ${ro} title="이 계산 삭제">${icon("trash",14)} 삭제</button>`:""}<button class="btn sm primary" data-cx-new ${ro}>${icon("plus",14)} 새 계산</button></div></div>`;
+  const head=`${loadingNote()}<div class="cz-head"><h2>원가계산기</h2><p>위에서부터 <b>판매가 → 매입 단가 → 수수료</b> 순서로 넣으면 결과가 바로 바뀝니다. 자주 쓰지 않는 비용은 접혀 있어요.</p></div>${tabs}`;
+  if(!c)return head+`<div class="panel"><div class="empty-block"><strong>아직 저장된 계산이 없습니다</strong><span>‘새 계산’을 누르면 기본값이 채워진 계산표가 만들어집니다.</span><button class="btn primary sm" data-cx-new ${ro}>${icon("plus",14)} 새 계산 만들기</button></div></div>`;
+  const v=c.v||{},cur=v.currency||"KRW";
+  const row=k=>{const f=CZ_F.get(k);if(!f)return "";const [,,label,type,unit,ph]=f,req=CZ_REQ.has(k),[nm,tag]=czSplit(label);
+    const L=`<span class="cz-l">${esc(nm)}${tag?`<i class="cz-unit-tag">${esc(tag)}</i>`:""}${req?`<b class="cz-req">필수</b>`:""}</span>`;
+    if(type==="cur")return `<label class="cz-row">${L}<span class="cz-v"><select class="cx-in cz-in" data-cx="${k}" ${ro}>${CX_CUR.map(x=>`<option value="${x}" ${x===cur?"selected":""}>${x} · ${CX_CUR_NAME[x]}</option>`).join("")}</select></span></label>`;
+    if(type==="fxauto")return `<div class="cz-row cz-fxrow">${L}<span class="cz-v"><span class="cx-fx"><span id="cx-fxbox"></span><button type="button" class="btn sm ghost" data-cx-fx title="환율 다시 불러오기">${icon("swap",14)}</button></span></span></div>`;
+    if(type==="tog")return `<label class="cz-row cz-togrow">${L}<span class="cz-v"><span class="cz-sw"><input type="checkbox" class="cx-in" data-cx="${k}" ${v[k]?"checked":""} ${ro}><i aria-hidden="true"></i></span><small>${v[k]?"판매가의 1/11을 부가세로 계산":"부가세 계산 안 함"}</small></span></label>`;
+    if(type==="text")return `<label class="cz-row cz-textrow">${L}<span class="cz-v"><input class="cx-in cz-in cz-text" data-cx="${k}" value="${esc(v[k]??"")}" placeholder="${esc(ph||"")}" maxlength="60" ${ro}></span></label>`;
+    const isFx=unit==="통화"&&cur!=="KRW",u=isFx?(CX_SYM[cur]||cur):unit==="통화"?"원":unit;
+    return `<label class="cz-row ${req?"req":""} ${czBad(v[k])?"bad":""}" data-row-k="${k}">${L}<span class="cz-v"><input class="cx-in cz-in" data-cx="${k}" inputmode="decimal" value="${esc(v[k]??"")}" placeholder="${esc(ph&&!/^예/.test(ph)?ph:"0")}" ${ro}><em>${esc(u)}</em>${isFx?`<small class="cx-hint" id="cx-hint-${k}"></small>`:""}</span></label>`};
+  const customRows=`${(c.custom||[]).map(x=>`<div class="cz-crow ${czBad(x.amount)?"bad":""}" data-row="${esc(x.id)}"><input class="cx-in cz-in cz-text" data-cxc="label" data-id="${esc(x.id)}" value="${esc(x.label||"")}" placeholder="항목 이름 (예: 촬영비)" aria-label="항목 이름" ${ro}><span class="cz-v"><input class="cx-in cz-in" data-cxc="amount" data-id="${esc(x.id)}" inputmode="decimal" value="${esc(x.amount??"")}" placeholder="0" aria-label="금액" ${ro}><em>${x.kind==="pct"?"%":x.kind==="fx"?esc(CX_SYM[cur]||cur):"원"}</em></span><select class="cx-in cz-in" data-cxc="kind" data-id="${esc(x.id)}" aria-label="단위" ${ro}>${CX_KIND.map(([k,l])=>`<option value="${k}" ${k===(x.kind||"unit")?"selected":""}>${l}</option>`).join("")}</select><select class="cx-in cz-in" data-cxc="group" data-id="${esc(x.id)}" aria-label="구분" ${ro} ${x.kind==="pct"?"disabled":""}><option value="cost" ${x.group!=="sell"?"selected":""}>원가</option><option value="sell" ${x.group==="sell"?"selected":""}>판매 비용</option></select><button class="cz-x" data-cx-del-row="${esc(x.id)}" aria-label="항목 삭제" ${ro}>${icon("x",14)}</button></div>`).join("")}
+    <div class="cz-addrow"><button class="btn sm" data-cx-add-row ${ro}>${icon("plus",13)} 항목 추가</button><span>마이너스로 넣으면 비용이 줄어듭니다 (리베이트, 지원금 등)</span></div>`;
+  const groups=CZ_GROUPS.map(g=>{const open=czIsOpen(g,c);
+    return `<section class="cz-g ${open?"open":""}" data-g="${g.id}"><button type="button" class="cz-gh" data-cz-acc="${g.id}" aria-expanded="${open}" aria-controls="cz-gb-${g.id}">${CZ_CHEV}<span class="cz-gt">${g.title}</span><span class="cz-gs" id="cz-gs-${g.id}"></span><b class="cz-gv" id="cz-gv-${g.id}"></b></button>
+      <div class="cz-gb" id="cz-gb-${g.id}" ${open?"":"hidden"}><div class="cz-gin">${g.id==="custom"?customRows:g.keys.map(row).join("")}</div></div></section>`}).join("");
+  return head+`<div class="cz-sum" id="cz-sum" aria-live="polite"></div>
+    <div class="cz-layout"><div class="cz-form" id="cz-form">${groups}<p class="cz-foot">${esc(c.createdBy||"")} 작성 · ${fmtTime(c.updatedAt)} 저장 · 그룹을 접어도 입력값은 그대로 유지됩니다</p></div><aside class="cz-side" id="cz-side" aria-label="계산 결과"></aside></div>`}
+function calcPaint(){const c=cxCur(),sum=$("#cz-sum"),side=$("#cz-side");if(!c||!sum||!side)return;const r=calcCompute(c),v=c.v||{};
+  const good=r.profit>=0,hasSale=r.sale>0,share=x=>hasSale?Math.max(0,x)/r.sale*100:0;
+  // group headers: status + subtotal (values are sums of existing calcCompute lines)
+  const gsum={};r.L.forEach(x=>{const g=czLineGroup(x);gsum[g]=(gsum[g]||0)+(x.amt||0)});
+  const issues=[];
+  CZ_GROUPS.forEach(g=>{const st=czStatus(g,c),gs=$("#cz-gs-"+g.id),gv=$("#cz-gv-"+g.id),sec=$(`.cz-g[data-g="${g.id}"]`);if(!gs||!gv)return;
+    if(st.bad)issues.push({g,t:"숫자 확인"});else if(st.miss)issues.push({g,t:"필수값 미입력"});
+    gs.className="cz-gs"+(st.bad?" bad":st.miss?" warn":st.filled?" ok":"");
+    gs.textContent=st.bad?"숫자를 확인하세요":st.miss?"필수값 미입력":st.total?`${st.filled}/${st.total} 입력`:"항목 없음";
+    gv.textContent=g.id==="basic"?`입고 ${wonR(r.q)}개`:g.id==="price"?(hasSale?`실판매가 ${wonR(r.sale)}원`:"판매가 미입력"):gsum[g.id]?`${gsum[g.id]<0?"−":""}${wonR(Math.abs(gsum[g.id]))}원`:"–";
+    if(sec)sec.classList.toggle("bad",!!st.bad)});
+  $$(".cz-row[data-row-k]").forEach(el=>el.classList.toggle("bad",czBad(v[el.dataset.rowK])));
+  $$(".cz-crow[data-row]").forEach(el=>{const x=(c.custom||[]).find(y=>y.id===el.dataset.row);el.classList.toggle("bad",!!x&&czBad(x.amount))});
+  // 1순위: summary strip
+  const state=!hasSale?["none","판매가 미입력"]:good?["pos","수익"]:["neg","손실"];
+  sum.innerHTML=`<div class="cz-m cz-m1 ${state[0]}"><span>개당 순이익 <i class="cz-state ${state[0]}">${state[1]}</i></span><b data-tw="profit" data-val="${r.profit}" data-fmt="won">${wonR(r.profit)}원</b></div>
+    <div class="cz-m"><span>마진율</span><b data-tw="margin2" data-val="${Number.isFinite(r.margin)?r.margin:""}" data-fmt="pctb">${pctS(r.margin)}</b><small>실판매가 대비</small></div>
+    <div class="cz-m"><span>개당 원가</span><b data-tw="landed" data-val="${r.landed}" data-fmt="won">${wonR(r.landed)}원</b><small>원가율 ${pctS(r.costRate)}</small></div>
+    <div class="cz-m"><span>입고 ${wonR(r.q)}개 총 이익</span><b class="${r.total.profit<0?"neg":""}" data-tw="tprofit" data-val="${r.total.profit}" data-fmt="won">${wonR(r.total.profit)}원</b><small>총 매출 ${wonR(r.total.rev)}원</small></div>
+    ${issues.length?`<div class="cz-issues">${icon("x",12)} 확인 필요: ${issues.map(x=>`<button type="button" data-cz-goto="${x.g.id}">${x.g.title} · ${x.t}</button>`).join("")}</div>`:""}`;
+  // 2순위: 판매가 구조 (waterfall of existing values) · 3순위: details
+  const wf=[["sale","실판매가",r.sale,100,"base"],["landed","원가",-r.landed,share(r.landed),"cost"],["sell","판매 비용",-r.sell,share(r.sell),"sell"],["profit","순이익",r.profit,share(r.profit),good?"pos":"neg"]];
+  const lines=g=>{const L=r.L.filter(x=>x.g===g),mx=Math.max(1,...L.map(x=>Math.abs(x.amt)));return L.map(x=>`<li class="${x.custom?"cu":""}"><span class="cz-ln">${esc(x.label)}${x.note?`<small>${esc(x.note)}</small>`:""}</span><i class="cz-mini" style="--w:${(Math.abs(x.amt)/mx*100).toFixed(1)}%"></i><b class="${x.amt<0?"plus":""}">${x.amt<0?"+":""}${wonR(Math.abs(x.amt))}</b></li>`).join("")};
+  side.innerHTML=`<div class="cz-panel">
+    <h3>판매가 구조 <span>개당 · 원</span></h3>
+    <ul class="cz-wf">${wf.map(([k,l,val,w,cls])=>`<li class="${cls}"><span>${l}</span><i class="cz-wbar"><i data-bk="${k}" data-bw="${Math.min(100,Math.max(0,w)).toFixed(2)}"></i></i><b data-tw="wf-${k}" data-val="${val}" data-fmt="num">${wonR(val)}</b></li>`).join("")}</ul>
+    <p class="cz-wfnote">${hasSale?`판매가 100원 중 원가 ${pctS(r.costRate)}, 판매 비용 ${pctS(share(r.sell))}, ${good?"이익":"손실"} ${pctS(Math.abs(r.margin))} · 마크업 ${pctS(r.markup)}`:"정가를 입력하면 판매가 구조가 계산됩니다"}</p>
+    <details class="cz-det" ${S.czDet?.cost?"open":""} data-det="cost"><summary>원가 구성 <b>${wonR(r.landed)}</b></summary><ul class="cz-lines">${lines("cost")||`<li class="none">매입 단가를 넣으면 정리됩니다</li>`}</ul></details>
+    <details class="cz-det" ${S.czDet?.sell?"open":""} data-det="sell"><summary>판매 비용 <b>${wonR(r.sell)}</b></summary><ul class="cz-lines">${lines("sell")||`<li class="none">수수료·배송비를 넣으면 정리됩니다</li>`}</ul></details>
+    <details class="cz-det" ${S.czDet?.guide===false?"":"open"} data-det="guide"><summary>가격 가이드</summary><ul class="cz-lines cz-guide">
+      <li><span class="cz-ln">손익분기 판매가<small>이익 0원이 되는 실판매가</small></span><b>${Number.isFinite(r.bep)?wonR(r.bep):"–"}</b></li>
+      <li><span class="cz-ln">손익분기 정가<small>지금 할인 조건 기준</small></span><b>${Number.isFinite(r.bepList)?wonR(r.bepList):"–"}</b></li>
+      <li class="hl"><span class="cz-ln">목표 마진 ${pctS(r.tgt)} 판매가</span><b>${Number.isFinite(r.tgtSale)?wonR(r.tgtSale):"–"}</b></li>
+      <li class="hl"><span class="cz-ln">목표 마진 ${pctS(r.tgt)} 정가</span><b>${Number.isFinite(r.tgtList)?wonR(r.tgtList):"–"}</b></li></ul></details>
+    <details class="cz-det" ${S.czDet?.total?"open":""} data-det="total"><summary>입고 ${wonR(r.q)}개 기준</summary><ul class="cz-lines"><li><span class="cz-ln">총 매출</span><b>${wonR(r.total.rev)}</b></li><li><span class="cz-ln">총 투입 원가</span><b>${wonR(r.total.inv)}</b></li><li class="hl"><span class="cz-ln">총 이익</span><b class="${r.total.profit<0?"neg":"pos"}">${wonR(r.total.profit)}</b></li>${r.ivat?`<li><span class="cz-ln">수입 부가세 (선납 · 환급)<small>원가에는 넣지 않았습니다</small></span><b>${wonR(r.ivat*r.q)}</b></li>`:""}</ul></details></div>`;
+  // waterfall bar widths ease from their previous values
+  $$("[data-bw]",side).forEach(b=>{const k="wf:"+b.dataset.bk,to=+b.dataset.bw,from=CXT[k];CXT[k]=to;b.style.width=(from??to)+"%";if(from!=null&&from!==to&&!RM.matches)requestAnimationFrame(()=>requestAnimationFrame(()=>b.style.width=to+"%"));else b.style.width=to+"%"});
+  cxMotion($("#view"))}
+function czToggle(id,force){const sec=$(`.cz-g[data-g="${id}"]`);if(!sec)return;const body=sec.querySelector(".cz-gb"),btn=sec.querySelector(".cz-gh"),open=force??body.hidden;
+  S.czOpen={...(S.czOpen||{}),[id]:open};try{localStorage.setItem("kitsbase:czOpen",JSON.stringify(S.czOpen))}catch(e){}
+  sec.classList.toggle("open",open);btn.setAttribute("aria-expanded",String(open));
+  if(body._anim){body._anim.cancel();body._anim=null}
+  if(open){body.hidden=false;if(RM.matches)return;const h=body.scrollHeight;body._anim=body.animate([{height:"0px",opacity:0},{height:h+"px",opacity:1}],{duration:230,easing:"cubic-bezier(.32,.72,0,1)"});body._anim.onfinish=()=>{body._anim=null}}
+  else{if(RM.matches){body.hidden=true;return}const h=body.scrollHeight;const a=body.animate([{height:h+"px",opacity:1},{height:"0px",opacity:0}],{duration:200,easing:"cubic-bezier(.4,0,.2,1)"});body._anim=a;a.onfinish=()=>{if(body._anim===a){body.hidden=true;body._anim=null}}}}
+document.addEventListener("toggle",e=>{const d=e.target;if(!(d instanceof HTMLDetailsElement)||!d.dataset.det)return;S.czDet={...(S.czDet||{}),[d.dataset.det]:d.open}},true);
 let cxT=0;
 function cxSave(c){c.updatedAt=Date.now();clearTimeout(cxT);S.cxSave="saving";cxSaveMark();cxT=setTimeout(()=>{Promise.resolve(put("calcs",{...c})).then(()=>{S.cxSave="saved";cxSaveMark(true)})},500)}
 function cxSaveMark(done){const e=$(".cx-save");if(!e)return;e.className="cx-save "+(S.cxSave||"saved");e.textContent=S.cxSave==="saving"?"저장 중…":"저장됨";if(done&&!RM.matches)e.animate([{opacity:.3,transform:"translateY(2px)"},{opacity:1,transform:"none"}],{duration:200,easing:"ease-out"})}
@@ -1968,7 +2146,7 @@ document.addEventListener("input",e=>{const el=e.target.closest&&e.target.closes
   if(el.dataset.cx==="name"){const t=$(`[data-cx-open="${CSS.escape(c.id)}"]`);if(t)t.textContent=el.value||"이름 없는 계산"}});
 document.addEventListener("change",e=>{const el=e.target.closest&&e.target.closest(".cx-in");if(!el||S.nav!=="calc")return;const c=cxCur();if(!c)return;
   if(el.dataset.cx==="currency"||el.dataset.cxc==="kind"||el.tagName==="SELECT"||el.type==="checkbox"){if(el.dataset.cx){c.v={...(c.v||{})};c.v[el.dataset.cx]=el.type==="checkbox"?el.checked:el.value}else{const x=(c.custom||[]).find(y=>y.id===el.dataset.id);if(x)x[el.dataset.cxc]=el.value}
-    clearTimeout(cxT);c.updatedAt=Date.now();put("calcs",{...c});el.blur();render()}});
+    clearTimeout(cxT);c.updatedAt=Date.now();put("calcs",{...c});if(el.type==="checkbox"){const sm=el.closest(".cz-v")&&el.closest(".cz-v").querySelector("small");if(sm)sm.textContent=el.checked?"판매가의 1/11을 부가세로 계산":"부가세 계산 안 함";calcPaint();return}el.blur();render()}});
 
 /* ============ Liquid Glass motion layer (display only — never touches data) ============ */
 const RM=matchMedia("(prefers-reduced-motion: reduce)");
@@ -2136,6 +2314,8 @@ document.addEventListener("click",async e=>{
   if((el=a("[data-sale-edit]"))){openSaleDialog(null,el.dataset.saleEdit);return}
   if((el=a("[data-sf-period]"))){const f=SF(),[x,y]=salePeriod(el.dataset.sfPeriod);f.from=x;f.to=y;render();return}
   if(a("[data-sf-reset]")){S.saleF=null;render();return}
+  if((el=a("[data-cz-acc]"))){czToggle(el.dataset.czAcc);return}
+  if((el=a("[data-cz-goto]"))){const id=el.dataset.czGoto;czToggle(id,true);const sec=$(`.cz-g[data-g="${id}"]`);if(sec){sec.scrollIntoView({behavior:RM.matches?"auto":"smooth",block:"center"});const bad=sec.querySelector(".cz-row.bad input,.cz-crow.bad input")||sec.querySelector(".cz-row.req input");setTimeout(()=>bad&&bad.focus({preventScroll:true}),260)}return}
   if((el=a("[data-cx-open]"))){S.calcId=el.dataset.cxOpen;render();return}
   if(a("[data-cx-fx]")){loadFx(true);return}
   if(a("[data-cx-more]")){S.cxMore=!S.cxMore;calcPaint();return}
