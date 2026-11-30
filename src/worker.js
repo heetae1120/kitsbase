@@ -115,6 +115,27 @@ async function handleApi(request, env, url) {
 
   if (path === "/api/me" && method === "GET") return json({ user: publicUser(me) });
 
+  // 최신 환율 (원화 기준). 공급처는 하루 1회 갱신, 서버에서 30분 캐시
+  if (path === "/api/fx" && method === "GET") {
+    const cache = caches.default, key = new Request("https://kitsbase.internal/fx/v1");
+    const hit = await cache.match(key);
+    if (hit && url.searchParams.get("refresh") !== "1") return hit;
+    try {
+      const r = await fetch("https://open.er-api.com/v6/latest/KRW", { headers: { accept: "application/json" } });
+      const d = r.ok ? await r.json() : null;
+      if (!d || d.result !== "success" || !d.rates) throw new Error("bad response");
+      const krwPer = {};
+      for (const [c, v] of Object.entries(d.rates)) if (v > 0) krwPer[c] = 1 / v;
+      const res = json({ krwPer, updated: d.time_last_update_unix * 1000, next: d.time_next_update_unix * 1000, fetched: Date.now(), source: "open.er-api.com" });
+      res.headers.set("cache-control", "public, max-age=1800");
+      await cache.put(key, res.clone());
+      return res;
+    } catch (e) {
+      if (hit) return hit;
+      return fail(502, "fx_unavailable", "환율을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.");
+    }
+  }
+
 
   if (path === "/api/sync" && method === "GET") {
     const since = Math.max(0, Number(url.searchParams.get("since")) || 0);
