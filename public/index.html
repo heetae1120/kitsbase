@@ -1,21 +1,27 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="color-scheme" content="light"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="kitsbase: 팀이 함께 쓰는 사업 캘린더"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect width=%2224%22 height=%2224%22 rx=%225%22 fill=%22%2313C8E8%22/%3E%3Cpath d=%22M6 8h12v10H6zM6 11h12M9 6v3M15 6v3%22 stroke=%22white%22 stroke-width=%222%22 fill=%22none%22/%3E%3C/svg%3E"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>kitsbase</title>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="color-scheme" content="light"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="kitsbase: 팀이 함께 쓰는 사업 캘린더"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect width=%2224%22 height=%2224%22 rx=%225%22 fill=%22%235268D9%22/%3E%3Cpath d=%22M6 8h12v10H6zM6 11h12M9 6v3M15 6v3%22 stroke=%22white%22 stroke-width=%222%22 fill=%22none%22/%3E%3C/svg%3E"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>kitsbase</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 /* Layout: fixed left rail (bottom tab bar on phones) + one working canvas; the calendar is home, a day panel rides on its right. */
 :root{
-  --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#F5F7F8; --line:#E3E8EB; --line-strong:#C7D0D5;
-  --ink:#0B1418; --ink-2:#48545A; --ink-3:#77838A;
-  --accent:#13C8E8; --accent-ink:#04313A; --accent-soft:#E4F8FC; --accent-line:#9BE3F1; --accent-text:#0A7C92;
-  --sub:#F2D5D0; --sub-soft:#FBF0EE; --sub-ink:#8C4A3E;
-  --today:#0B1418; --today-ink:#FFFFFF;
+  --bg:#F3F5F8; --surface:#FFFFFF; --surface-2:#EDF0F5; --line:#E2E6EC; --line-strong:#CDD3DC;
+  --ink:#1D2433; --ink-2:#667085; --ink-3:#687184; --ink-dis:#98A2B3;
+  --accent:#5268D9; --accent-ink:#FFFFFF; --accent-soft:#EEF1FC; --accent-line:#C5CEF3; --accent-text:#4558C7;
+  --sub:#DDE3F6; --sub-soft:#F3F5FC; --sub-ink:#3E4C9E;
+  --today:#1D2433; --today-ink:#FFFFFF;
   --k-event:#2F6FDB; --k-idea:#C27A0C; --k-mission:#7A4FD6; --k-decision:#0F766E;
-  --danger:#D92D20; --ok:#0A7C92;
-  --shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.06);
+  --danger:#D94F4F; --ok:#26866A; --warn:#C58A32; --ok-ink:#1F7559; --danger-ink:#BD3B3B;
+  --shadow:0 1px 2px rgba(29,36,51,.05),0 6px 20px rgba(29,36,51,.06);
+  /* Liquid Glass material */
+  --glass:rgba(255,255,255,.64); --glass-strong:rgba(255,255,255,.80); --glass-line:rgba(29,36,51,.09);
+  --glass-blur:blur(22px) saturate(175%);
+  --glass-edge:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(29,36,51,.035);
+  --glass-shadow:0 1px 1px rgba(29,36,51,.04),0 12px 32px -10px rgba(29,36,51,.16);
+  --ease-spring:cubic-bezier(.32,.72,0,1);
   --stage-bg:#0A0A0A; --stage-ink:#FFFFFF; --stage-ink-2:#A3A8A3; --stage-line:#262826;
   --f-display:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --f-body:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --f-mono:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
-  --r:10px; --rail:228px;
+  --r:12px; --rail:244px;
 }
 
 *{box-sizing:border-box}
@@ -109,8 +115,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .weekdays span:first-child{color:var(--accent-text)}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .day{min-height:112px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 6px 8px;display:flex;flex-direction:column;gap:3px;cursor:pointer;min-width:0;position:relative}
-.day:nth-child(7n){border-right:0}
-.day:nth-last-child(-n+7){border-bottom:0}
+.day:nth-of-type(7n){border-right:0}
+.day:nth-last-of-type(-n+7){border-bottom:0}
 .day:hover{background:color-mix(in srgb,var(--surface-2) 60%,transparent)}
 .day.muted{background:color-mix(in srgb,var(--surface-2) 45%,transparent)}
 .day.muted .num{color:var(--ink-3)}
@@ -799,7 +805,7 @@ body{font-family:var(--f-body);letter-spacing:-.005em}
 .ship-fee.off{opacity:.45}
 .sl-calc em{font-style:normal}.sl-calc small{font-size:11px;font-weight:500;color:var(--ink-3);min-height:14px}
 @media (max-width:480px){.top-actions{gap:6px;min-width:0}.top-actions .btn.primary{padding:0 11px}}
-.stk.log{min-width:1100px}.stk.log td,.stk.log th{padding-left:6px!important;padding-right:6px!important}.stk.log td.act .btn{padding:0 6px!important;gap:3px}.stk.log tbody td:nth-child(11){min-width:110px}.stk.log td.mono,.stk.log td.muted,.stk.log td.n{white-space:nowrap}.stk.log tbody td:nth-child(4){min-width:160px}
+.stk.log{min-width:1100px}.stk.log td,.stk.log th{padding-left:6px!important;padding-right:6px!important}.stk.log td.act .btn{padding:0 5px!important;gap:3px}.stk.log tbody td:nth-child(11){min-width:110px}.stk.log td.mono,.stk.log td.muted,.stk.log td.n{white-space:nowrap}.stk.log tbody td:nth-child(4){min-width:160px}
 
 .ex-tag{display:inline-flex;align-items:center;gap:3px;margin-left:6px;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;background:var(--sub-soft);color:var(--sub-ink);box-shadow:inset 0 0 0 1px var(--sub);vertical-align:1px;white-space:nowrap}
 .ex-from{display:block;font-size:11px;color:var(--ink-3);margin-top:2px}
@@ -868,11 +874,164 @@ body.bz-open{overflow:hidden}
 .bcv-lines path.tmp{fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:3 4}
 .bcv.linking .bn{cursor:copy}.bcv.linking .bn:hover,.bn.link-hover{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparent);border-color:var(--accent)}
 @media (max-width:700px){.bz{padding:12px}.bz-hint{display:none}.bq-btns .bq-big{padding:0 8px}}
+
+/* =====================================================================
+   LIQUID GLASS WORKSPACE — Clean Content · Liquid Interface · Fluid Interaction
+   glass only on controls/chrome; data, tables and number inputs stay solid
+   ===================================================================== */
+html,body{background:var(--bg)}
+body{background:
+  radial-gradient(900px 600px at 8% -8%,rgba(82,104,217,.07),transparent 60%),
+  radial-gradient(800px 700px at 100% 100%,rgba(38,134,106,.045),transparent 60%),
+  var(--bg) fixed;color:var(--ink)}
+body::before{background:transparent}
+/* shell: floating glass rail */
+.rail{top:12px;height:calc(100vh - 24px);margin:12px 0 12px 12px;padding:18px 12px 16px;border:1px solid var(--glass-line);border-radius:22px;
+  background:var(--glass);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);box-shadow:var(--glass-edge),var(--glass-shadow);gap:20px;isolation:isolate}
+.rail::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 30%);z-index:-1}
+.brand{padding:0 8px}.brand-mark{border-radius:10px;background:linear-gradient(180deg,#6479E2,#5268D9);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 6px -1px rgba(82,104,217,.45)}
+.brand-name{font-size:21px}.brand-name b{color:var(--accent-text)}
+.brand small{font:600 11.5px/1.3 var(--f-body);letter-spacing:0;color:var(--ink-3)}
+.nav{position:relative;gap:2px}
+.nav .eyebrow{font:700 11.5px/1.2 var(--f-body);letter-spacing:0;text-transform:none;color:var(--ink-3);padding:0 12px 8px}
+.nav button{position:relative;z-index:1;height:40px;padding:0 12px;border-radius:12px;color:var(--ink-2);font-weight:600;background:transparent}
+.nav button:hover{background:rgba(29,36,51,.045);color:var(--ink)}
+.nav button.active,.nav button.active:hover{background:transparent;color:var(--accent-text)}
+.nav button .count{font:600 12px var(--f-body);font-variant-numeric:tabular-nums;color:var(--ink-3)}
+.nav button.active .count{color:var(--accent-text)}
+.nav-ind{position:absolute;left:0;top:0;z-index:0;border-radius:12px;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.78));
+  box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(82,104,217,.16),0 1px 2px rgba(29,36,51,.06),0 6px 16px -6px rgba(82,104,217,.28);transition:opacity .15s ease;will-change:transform}
+.rail-foot{padding:0 8px}
+.logout{border:0;background:none;color:var(--ink-3);font-weight:600;font-size:12.5px;text-align:left;padding:0;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line-strong)}
+.logout:hover{color:var(--ink)}
+/* header: thin glass that gains an edge when content scrolls under it */
+.topbar{background:rgba(243,245,248,.55);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-bottom:1px solid transparent;transition:border-color .2s ease,box-shadow .2s ease,background-color .2s ease}
+.topbar.scrolled{background:rgba(243,245,248,.72);border-bottom-color:var(--glass-line);box-shadow:0 8px 24px -18px rgba(29,36,51,.35)}
+.page-title h1{font-size:19px;font-weight:800;letter-spacing:-.02em}
+.search label{background:rgba(255,255,255,.72);border:1px solid var(--glass-line);border-radius:11px;box-shadow:var(--glass-edge);transition:border-color .15s ease,box-shadow .15s ease,background-color .15s ease}
+.search label:focus-within{background:#fff;border-color:var(--accent-line);box-shadow:0 0 0 3px rgba(82,104,217,.14)}
+.search-results,.bell-panel{background:var(--glass-strong);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:1px solid var(--glass-line);border-radius:16px;box-shadow:var(--glass-edge),0 24px 48px -16px rgba(29,36,51,.28);padding:6px;transform-origin:top right;animation:pop-in 200ms var(--ease-spring)}
+@keyframes pop-in{from{opacity:0;transform:translateY(-4px) scale(.97)}}
+.search-results button:hover,.bell-panel button:hover{background:rgba(29,36,51,.05)}
+.res-tag{font:700 11px/1.7 var(--f-body);letter-spacing:0}
+/* controls: medium glass with a refraction highlight that follows the pointer */
+.btn,.icon-btn,.me-chip{position:relative;isolation:isolate;background:rgba(255,255,255,.76);border:1px solid var(--glass-line);box-shadow:var(--glass-edge),0 1px 2px rgba(29,36,51,.05);border-radius:11px}
+.btn.sm{border-radius:9px}
+.me-chip{border-radius:99px}
+.btn::after,.icon-btn::after,.me-chip::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0;transition:opacity .14s ease;
+  background:radial-gradient(90px circle at var(--gx,50%) var(--gy,0%),rgba(255,255,255,.9),rgba(255,255,255,0) 70%)}
+.btn:hover:not(:disabled)::after,.icon-btn:hover::after,.me-chip:hover::after{opacity:1}
+.btn:hover:not(:disabled),.icon-btn:hover,.me-chip:hover{background:rgba(255,255,255,.95);border-color:rgba(29,36,51,.13);box-shadow:var(--glass-edge),0 2px 8px -2px rgba(29,36,51,.12)}
+.btn.primary{background:linear-gradient(180deg,#6479E2,#5268D9);border-color:rgba(53,71,170,.55);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 1px 2px rgba(82,104,217,.3),0 6px 14px -6px rgba(82,104,217,.55)}
+.btn.primary::after{background:radial-gradient(90px circle at var(--gx,50%) var(--gy,0%),rgba(255,255,255,.32),rgba(255,255,255,0) 70%)}
+.btn.primary:hover:not(:disabled){background:linear-gradient(180deg,#6A7FE6,#566CDD);border-color:rgba(53,71,170,.6);filter:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 2px 4px rgba(82,104,217,.3),0 10px 20px -8px rgba(82,104,217,.6)}
+.btn.ghost{background:transparent;border-color:transparent;box-shadow:none}
+.btn.ghost:hover:not(:disabled){background:rgba(29,36,51,.05);border-color:transparent;box-shadow:none}
+.btn.danger{color:var(--danger)}
+.btn:disabled{opacity:.5;box-shadow:none}
+.btn,.icon-btn,.me-chip,.chip,.seg button,.nav button,.tabbar button{transition:transform 160ms var(--ease-out),background-color .14s ease,border-color .14s ease,color .14s ease,box-shadow .14s ease}
+.btn:active:not(:disabled),.icon-btn:active,.me-chip:active,.chip:active{transform:scale(.965);transition-duration:90ms}
+.icon-btn .dot{background:var(--danger);box-shadow:0 0 0 2px #fff}
+/* segmented controls: one glass pill slides between options */
+.seg{position:relative;background:rgba(29,36,51,.055);border:1px solid rgba(29,36,51,.04);border-radius:12px;padding:3px;box-shadow:inset 0 1px 2px rgba(29,36,51,.05)}
+.seg button{position:relative;z-index:1;border-radius:9px;color:var(--ink-2);background:transparent}
+.seg button:hover{color:var(--ink)}
+.seg button.active{background:transparent;color:var(--ink)}
+.seg:not(.has-ind) button.active{background:#fff;box-shadow:0 1px 3px rgba(29,36,51,.12)}
+.seg-ind{position:absolute;left:0;top:0;z-index:0;border-radius:9px;pointer-events:none;background:linear-gradient(180deg,#fff,rgba(255,255,255,.88));box-shadow:inset 0 0 0 1px rgba(29,36,51,.05),0 1px 2px rgba(29,36,51,.1),0 3px 10px -4px rgba(29,36,51,.18);will-change:transform}
+.seg.ship-seg,.seg.mode-seg{background:rgba(29,36,51,.05)}
+.seg.ship-seg button.active,.seg.mode-seg button.active{color:var(--accent-text)}
+/* chips: restrained selection */
+.chip{background:rgba(255,255,255,.8);border:1px solid var(--glass-line);border-radius:99px}
+.chip:hover{background:#fff;border-color:rgba(29,36,51,.14)}
+.chip.active{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent-text);box-shadow:inset 0 0 0 1px var(--accent-line)}
+.chip.active span{color:var(--accent-text)}
+.stepper{background:rgba(255,255,255,.76);border:1px solid var(--glass-line);border-radius:11px;box-shadow:var(--glass-edge)}
+.stepper button{border-radius:9px}.stepper button:hover{background:rgba(29,36,51,.05)}
+.stepper button.today-btn{border-color:var(--glass-line)}
+/* content surfaces stay solid and calm */
+.panel,.month,.memo,.note,.stat,.orb,.summary,.mm-wrap,.cx-sec,.cx-sum,.stk-wrap,.sf,.stk-sum,.board{border-color:var(--line)}
+.panel,.month,.stat,.cx-sec,.cx-sum{box-shadow:0 1px 2px rgba(29,36,51,.04)}
+.board{border:1px solid var(--line-strong);background:var(--line-strong);border-radius:16px;box-shadow:0 1px 2px rgba(29,36,51,.04)}
+.sec-head h2{font-weight:800;letter-spacing:-.025em}
+.sec-head p{color:var(--ink-2)}
+/* calendar */
+.month .grid{position:relative}
+.day.sel{box-shadow:none}
+.month .grid:not(:has(.day-ind)) .day.sel{box-shadow:inset 0 0 0 2px var(--accent)}
+.day-ind{position:absolute;left:0;top:0;z-index:2;pointer-events:none;border-radius:4px;box-shadow:inset 0 0 0 2px var(--accent),inset 0 0 0 4px rgba(82,104,217,.12);will-change:transform}
+.weekdays span{font:700 12px var(--f-body);letter-spacing:0}
+.num{font:700 12.5px/1 var(--f-body);font-variant-numeric:tabular-nums;border-radius:8px}
+.day.today .num{background:var(--accent);color:#fff;box-shadow:0 2px 6px -1px rgba(82,104,217,.5)}
+/* forms: solid, readable inputs with a clear focus ring */
+.field input:not([type=color]):not([type=range]):not([type=checkbox]),.field select,.field textarea{background:#fff;border:1px solid var(--line);border-radius:10px;transition:border-color .14s ease,box-shadow .14s ease}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(82,104,217,.16)}
+input[type=checkbox]{accent-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* dialogs: high glass, morph from trigger (JS) */
+dialog[open]{animation:none}
+dialog{background:var(--glass-strong);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,.7);border-radius:20px;
+  box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(29,36,51,.08),0 40px 80px -24px rgba(29,36,51,.38)}
+dialog::backdrop{background:rgba(29,36,51,.22);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.dlg-close{border-radius:10px}.dlg-close:hover{background:rgba(29,36,51,.06)}
+/* toasts: dark glass */
+.toast{background:rgba(29,36,51,.86);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);color:#fff;border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 12px 32px -10px rgba(29,36,51,.5);animation:toast-in 260ms var(--ease-spring)}
+@keyframes toast-in{from{opacity:0;transform:translateY(10px) scale(.96)}}
+/* tables & data: no glass, tabular numbers */
+.stk,.sum,.cx-block,.stk-sum,.cx-kpi{font-variant-numeric:tabular-nums}
+.stk th,.sum th{font-family:var(--f-body);letter-spacing:0}
+.stk-sum .s:last-child b,.sl-calc .p b,.stk tfoot td.profit,.cx-block b.pos{color:var(--ok)}
+.sl-calc .p{background:color-mix(in srgb,var(--ok) 8%,#fff)}
+/* calculator */
+.cx-sec{padding:14px 16px;border-radius:14px}.cx-sec header{margin-bottom:10px}
+.cx-sec h3{display:flex;align-items:center;gap:8px;font-size:15px}
+.cx-tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:6px;font-size:11.5px;font-weight:700}
+.cx-tag.c{background:#EEF0F4;color:#475066}.cx-tag.s{background:var(--accent-soft);color:var(--accent-text)}.cx-tag.b{background:#F1F3F6;color:var(--ink-2)}.cx-tag.u{background:#FBF3E6;color:#8A5E1C}
+.cx-grid{grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:10px 12px}
+.cx-f input:not([type=checkbox]),.cx-f select,.cx-row input,.cx-row select{height:36px;border-radius:9px;transition:border-color .14s ease,box-shadow .14s ease}
+.cx-f input:focus,.cx-f select:focus,.cx-row input:focus,.cx-row select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(82,104,217,.16)}
+.cx-f:focus-within>span{color:var(--accent-text)}
+.cx-side{top:76px}
+.cx-sum{padding:14px;border-radius:16px}
+.cx-sum-h span{display:inline-flex;gap:4px;align-items:center}
+.cx-save{font-style:normal;font-weight:600}.cx-save.saved{color:var(--ok)}.cx-save.saving{color:var(--ink-3)}
+.cx-hero{border-radius:14px;padding:12px 14px;transition:background-color .2s ease}
+.cx-hero b{font-size:26px;font-variant-numeric:tabular-nums}
+.cx-hero.pos-bg{background:color-mix(in srgb,var(--ok) 9%,#fff)}.cx-hero.pos-bg span,.cx-hero.pos-bg em{color:var(--ok)}.cx-hero.pos-bg b{color:#1D5E4B}
+.cx-hero.neg-bg{background:color-mix(in srgb,var(--danger) 9%,#fff)}
+.cx-bar i{transition:width 280ms var(--ease-spring)}
+.cx-bar .p,.cx-legend .p{background:var(--ok)}.cx-bar .s,.cx-legend .s{background:#AEB8E9}.cx-bar .c,.cx-legend .c{background:#4A5368}
+.cx-fx{border-color:var(--accent-line);background:var(--accent-soft)}
+.tw-flash{animation:tw-flash 520ms ease-out}
+@keyframes tw-flash{0%{background-color:rgba(82,104,217,.14)}100%{background-color:transparent}}
+.cx-hero.tw-flash{animation:none}
+/* mobile: floating glass tab bar with the same sliding pill */
+@media (max-width:820px){
+  .tabbar{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:6px;border:1px solid var(--glass-line);border-radius:22px;background:var(--glass-strong);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);box-shadow:var(--glass-edge),var(--glass-shadow)}
+  .tabbar{position:fixed}
+  .tabbar button{position:relative;z-index:1;border-radius:16px;font-size:10.5px}
+  .tabbar button.active{color:var(--accent-text)}
+  .tabbar .nav-ind{border-radius:16px}
+  .view{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+  .rail{display:none}
+}
+/* no backdrop-filter support: opaque materials, everything still works */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .rail,.topbar,.tabbar,dialog,.search-results,.bell-panel{background:#fff}
+  .toast{background:#1D2433}
+}
+@media (prefers-reduced-motion:reduce){.nav-ind,.seg-ind,.day-ind{transition:none}.cx-bar i{transition:none}.search-results,.bell-panel,.toast{animation:none}.tw-flash{animation:none}}
+.stk td.act .btn.primary{background:var(--accent-soft);color:var(--accent-text);border-color:var(--accent-line);box-shadow:none}
+.stk td.act .btn.primary:hover:not(:disabled){background:#E3E8FB;border-color:var(--accent);box-shadow:none}
+.stk td.act .btn.primary::after{display:none}
+/* small text keeps AA contrast; large numbers use the brand red/green */
+.neg{color:var(--danger-ink)!important}.cx-save.saved,.stk tfoot td.profit,.cx-block b.pos{color:var(--ok-ink)}
+.btn.primary,.btn.primary:hover:not(:disabled){background-color:#5268D9}
 </style>
 
 <section class="auth" id="auth" hidden>
   <div class="auth-card">
-    <div class="brand" style="padding:0"><div class="brand-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h3v3H8z" fill="currentColor"/></svg></div><div><div class="brand-name">kits<b>base</b></div><small>BUSINESS CALENDAR</small></div></div>
+    <div class="brand" style="padding:0"><div class="brand-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h3v3H8z" fill="currentColor"/></svg></div><div><div class="brand-name">kits<b>base</b></div><small>팀 업무 공간</small></div></div>
     <div><h1 id="auth-title">팀 작업공간 로그인</h1></div>
     <p class="lead" id="auth-lead">등록한 이름을 입력하면 바로 들어갑니다. 처음이라면 ‘처음 가입’에서 이름을 정하세요.</p>
     <div class="seg" role="tablist"><button type="button" data-auth="login" class="active">로그인</button><button type="button" data-auth="join">처음 가입</button></div>
@@ -892,9 +1051,9 @@ body.bz-open{overflow:hidden}
   <aside class="rail" aria-label="주요 메뉴">
     <div class="brand">
       <div class="brand-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h3v3H8z" fill="currentColor"/></svg></div>
-      <div><div class="brand-name">kits<b>base</b></div><small>BUSINESS CALENDAR</small></div>
+      <div><div class="brand-name">kits<b>base</b></div><small>팀 업무 공간</small></div>
     </div>
-    <nav class="nav" id="nav"><span class="eyebrow">Workspace</span></nav>
+    <nav class="nav" id="nav"><span class="eyebrow">메뉴</span></nav>
     <div class="rail-foot">
       <div class="sync" id="sync"><i></i><span>연결 중…<small>서버에 연결하는 중</small></span></div>
       <button class="logout" type="button" data-logout>로그아웃</button>
@@ -931,7 +1090,7 @@ body.bz-open{overflow:hidden}
 <script>
 "use strict";
 /* ============ constants & helpers ============ */
-const PROJECT_COLORS=["#13C8E8","#2563EB","#F59E0B","#7C3AED","#DB2777","#0F766E","#64748B"];
+const PROJECT_COLORS=["#5268D9","#2563EB","#F59E0B","#7C3AED","#DB2777","#0F766E","#64748B"];
 const OLD_DEFAULTS=new Map([["#16A34A","#13C8E8"],["#E73535","#13C8E8"],["#FF6B21","#2563EB"],["#B71932","#F59E0B"],["#F04D23","#7C3AED"],["#FF9F1C","#DB2777"],["#8E1B1B","#0F766E"],["#D62F76","#64748B"],["#DD3A2E","#13C8E8"]]);
 const themeColor=c=>{const k=String(c||"").toUpperCase();return OLD_DEFAULTS.get(k)||c};
 const NOTE_COLORS=["#FFFFFF","#FFE5E2","#FFF0CC","#E9F8EE","#E5F3FF","#EFE9FF","#FBE7F2","#E9ECEF"];
@@ -1052,7 +1211,7 @@ function serverDB(){
   return {poll,doc:path=>{const i=path.indexOf("/");return ref(path.slice(0,i),path.slice(i+1))},
     collection:c=>({doc:id=>ref(c,id),onSnapshot(next){(listeners[c]||(listeners[c]=[])).push(next);if(!first)next(snap(c));return ()=>{}}})};
 }
-let authColor="#13C8E8";
+let authColor="#5268D9";
 function showAuth(msg){document.body.classList.add("locked");$("#auth").hidden=false;$("#auth-err").textContent=msg||"";
   $("#jo-colors").innerHTML=MEMBER_COLORS.map(c=>`<button type="button" data-auth-color="${c}" class="${c===authColor?"on":""}" style="--sw:${c}" aria-label="${c} 색상"></button>`).join("");
   setTimeout(()=>{const f=$("#auth-login").hidden?$("#jo-name"):$("#li-name");if(f)f.focus()},30)}
@@ -1095,14 +1254,14 @@ const byTime=(a,b)=>String(a.eventDate).localeCompare(String(b.eventDate))||Stri
 const NAV=[{id:"calendar",label:"캘린더",eyebrow:"Business Calendar",icon:"cal"},{id:"projects",label:"작전실",eyebrow:"War Room",icon:"flame"},{id:"mindmap",label:"마인드맵",eyebrow:"Mind Map",icon:"map"},{id:"team",label:"업무현황",eyebrow:"Team Board",icon:"users"},{id:"notes",label:"메모장",eyebrow:"Notebook",icon:"note"},{id:"stock",label:"재고현황",eyebrow:"Inventory",icon:"box"},{id:"calc",label:"원가계산기",short:"원가계산",eyebrow:"Cost Calculator",icon:"calc"}];
 function renderNav(){
   const counts={calendar:S.items.length,projects:projects().length,mindmap:"",notes:S.notes.length,team:unreadMemos().length||"",stock:stockRows().length,calc:S.calcs.length||""};
-  $("#nav").innerHTML=`<span class="eyebrow">Workspace</span>`+NAV.map(n=>`<button data-nav="${n.id}" class="${S.nav===n.id?"active":""}">${icon(n.icon,18)}<span>${n.label}</span><span class="count">${S.loaded&&counts[n.id]!==""?counts[n.id]:""}</span></button>`).join("");
+  $("#nav").innerHTML=`<span class="eyebrow">메뉴</span>`+NAV.map(n=>`<button data-nav="${n.id}" class="${S.nav===n.id?"active":""}">${icon(n.icon,18)}<span>${n.label}</span><span class="count">${S.loaded&&counts[n.id]!==""?counts[n.id]:""}</span></button>`).join("");
   $("#tabbar").innerHTML=NAV.map(n=>`<button data-nav="${n.id}" class="${S.nav===n.id?"active":""}">${icon(n.icon,20)}<span>${n.short||n.label}</span></button>`).join("");
   const cur=NAV.find(n=>n.id===S.nav);$("#page-title").textContent=cur.label;
   $("#top-add span").textContent=S.nav==="projects"?"새 사업":S.nav==="notes"?"새 메모":S.nav==="team"?"업무 추가":S.nav==="stock"?"품목 추가":S.nav==="calc"?"새 계산":"새 항목";
   const up=upcoming();$("#bell-dot").hidden=!(up.length||unreadMemos().length);
   const me=myMember(),chip=$("#me-chip");chip.className="me-chip"+(me?"":" empty");chip.innerHTML=me?`${avatar(me,28)}<span class="nm">${esc(me.name)}</span>`:`${icon("plus",14)}<span class="nm">사용자 등록</span>`;chip.setAttribute("aria-label",me?`${me.name} · 업무현황`:"사용자 등록");
 }
-function go(nav){if(S.nav===nav)return;if(S.nav==="mindmap")MM.leave();S.nav=nav;if(location.hash!=="#"+nav){try{history.replaceState(null,"","#"+nav)}catch(e){}}render();window.scrollTo(0,0)}
+function go(nav){if(S.nav===nav)return;if(S.nav==="mindmap")MM.leave();S.nav=nav;S.pageAnim=true;if(location.hash!=="#"+nav){try{history.replaceState(null,"","#"+nav)}catch(e){}}render();window.scrollTo(0,0)}
 let raf=0;function scheduleRender(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;render()})}
 function boardTyping(){const a=document.activeElement;return !!(a&&a.closest&&a.closest(".bq-form")&&a.value&&String(a.value).trim())}
 document.addEventListener("focusout",()=>setTimeout(()=>{if(S.deferRender&&!boardBusy()){S.deferRender=false;render()}},0));
@@ -1116,6 +1275,7 @@ function render(){if((S.nav==="team"||S.nav==="stock"||S.nav==="calc")&&boardBus
   else if(S.nav==="stock"){const ae=document.activeElement,pos=ae&&ae.id==="sf-q"?ae.selectionStart:null;v.innerHTML=renderStock();if(pos!=null){const n=$("#sf-q");if(n){n.focus({preventScroll:true});try{n.setSelectionRange(pos,pos)}catch(_){}}}stockSeedCheck()}
   document.body.classList.toggle("bz-open",S.nav==="team"&&!!S.bigBoard);
   if(S.nav==="projects")WR.mount();
+  motionAfterRender();
   if(!$("#search-results").hidden)renderSearch();
 }
 
@@ -1165,12 +1325,17 @@ function renderSide(pm,plist){
 /* ============ dialogs ============ */
 const dlg=$("#dlg");
 dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
+{const _close=dlg.close.bind(dlg);dlg.close=function(v){if(!dlg.open||RM.matches)return _close(v);if(dlg._closing)return;
+  const a=dlg.animate([{opacity:1,transform:"none"},{opacity:0,transform:"scale(.97)"}],{duration:140,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"});dlg._closing=a;
+  a.onfinish=()=>{if(dlg._closing!==a)return;dlg._closing=null;_close(v);a.cancel()};a.oncancel=()=>{if(dlg._closing===a)dlg._closing=null}}}
+
 function openDialog({eyebrow="",title,desc="",body,wide=false,onSubmit,onMount}){
   dlg.className=wide?"wide":"";
   dlg.innerHTML=`<form id="dlg-form" novalidate><div class="dlg-head"><div><h2>${esc(title)}</h2>${eyebrow?`<p class="dlg-meta">${esc(eyebrow)}</p>`:""}${desc?`<p>${esc(desc)}</p>`:""}</div><button type="button" class="dlg-close" data-close aria-label="닫기">${icon("x",18)}</button></div><div class="dlg-body">${body}</div></form>`;
   const form=$("#dlg-form");form.addEventListener("submit",async e=>{e.preventDefault();if(onSubmit){const r=await onSubmit(form);if(r!==false)dlg.close()}});
   $$("[data-close]",dlg).forEach(b=>b.addEventListener("click",()=>dlg.close()));
-  if(!dlg.open)dlg.showModal();onMount&&onMount(form);
+  if(dlg._closing){dlg._closing.cancel();dlg._closing=null}
+  if(!dlg.open){dlg.showModal();dlgMorphIn(dlg)}onMount&&onMount(form);enhanceSegs(dlg);
 }
 function rgbEditor(id,color){const c=hexToRgb(color);return `<div class="rgb" data-rgb="${id}"><input type="color" value="${color.toLowerCase()}" aria-label="컬러 선택"><label>R<input type="number" min="0" max="255" data-ch="r" value="${c.r}"></label><label>G<input type="number" min="0" max="255" data-ch="g" value="${c.g}"></label><label>B<input type="number" min="0" max="255" data-ch="b" value="${c.b}"></label></div>`}
 function readRgb(wrap,changed){const ci=$("input[type=color]",wrap);let hex;
@@ -1336,7 +1501,7 @@ function renderProjects(){
 }
 
 /* ============ team: members & memos ============ */
-const MEMBER_COLORS=["#13C8E8","#2F6FDB","#C27A0C","#7A4FD6","#D62F76","#0F766E"];
+const MEMBER_COLORS=["#5268D9","#2F6FDB","#C27A0C","#7A4FD6","#D62F76","#0F766E"];
 function myMember(){return S.meId?S.members.find(m=>m.id===S.meId)||null:null}
 function memberName(id){if(id==="all")return "전체 팀원";if(typeof id==="string"&&id.startsWith("p:"))return id.slice(2);const m=S.members.find(x=>x.id===id);return m?m.name:"알 수 없음"}
 function inkOn(hex){const {r,g,b}=hexToRgb(col(hex,"#777777"));const L=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return (.2126*L(r)+.7152*L(g)+.0722*L(b))>.36?"#0B1418":"#FFFFFF"}
@@ -1698,6 +1863,7 @@ async function deleteSale(id){const x=S.sales.find(y=>y.id===id);if(!x)return;co
 const toF=v=>{const n=parseFloat(String(v??"").replace(/[^\d.\-]/g,""));return Number.isFinite(n)?n:0};
 const wonR=n=>(Math.round(n)||0).toLocaleString("ko-KR");
 const pctS=n=>Number.isFinite(n)?(Math.round(n*10)/10).toLocaleString("ko-KR")+"%":"–";
+const CX_TAG={basic:["기본","b"],buy:["원가","c"],import:["원가","c"],logi:["원가","c"],pack:["원가","c"],price:["판매","s"],sell:["판매","s"],custom:["직접","u"]};
 const CX_SECS=[["basic","기본 정보","상품명과 수량 기준을 정합니다. ‘전체’ 비용은 입고 수량으로 나눠 개당으로 계산합니다."],["buy","매입 · 환율","해외 매입이면 통화만 고르고 단가를 그 통화로 넣으세요(예: 10 USD → 10). 환율은 최신 값으로 자동 적용됩니다."],["import","수입 · 통관",""],["logi","물류 · 삼자물류(3PL)",""],["pack","패키지 · 포장",""],["price","판매가 · 할인",""],["sell","판매 비용",""],["custom","직접 추가한 항목","필요한 비용·수익 항목을 마음대로 만들 수 있습니다. 마이너스로 넣으면 비용이 줄어듭니다(리베이트, 지원금 등)."]];
 const CX_CUR=["KRW","USD","CNY","JPY","EUR","GBP","HKD","TWD","VND"];
 const CX_CUR_NAME={KRW:"원",USD:"달러 $",CNY:"위안 ¥",JPY:"엔 ¥",EUR:"유로 €",GBP:"파운드 £",HKD:"홍콩달러 HK$",TWD:"대만달러 NT$",VND:"동 ₫"};
@@ -1770,18 +1936,19 @@ function renderCalc(){const c=cxCur(),me=myMember(),list=S.calcs.slice().sort((a
     const isFx=unit==="통화"&&cur!=="KRW";
     return `<label class="cx-f ${hide?"off":""}"><span>${label}</span><div class="cx-ib"><input class="cx-in" data-cx="${k}" inputmode="decimal" value="${esc(v[k]??"")}" placeholder="${esc(ph||"0")}" ${ro}><em>${esc(isFx?CX_SYM[cur]||cur:u)}</em></div>${isFx?`<small class="cx-hint" id="cx-hint-${k}"></small>`:""}</label>`};
   const secs=CX_SECS.map(([id,title,desc])=>{
-    if(id==="custom")return `<section class="panel cx-sec"><header><h3>${title}</h3>${desc?`<p>${desc}</p>`:""}</header><div class="cx-custom">${(c.custom||[]).map(x=>`<div class="cx-row" data-row="${esc(x.id)}"><input class="cx-in" data-cxc="label" data-id="${esc(x.id)}" value="${esc(x.label||"")}" placeholder="항목 이름 (예: 촬영비, 검수비)" ${ro}><div class="cx-ib"><input class="cx-in" data-cxc="amount" data-id="${esc(x.id)}" inputmode="decimal" value="${esc(x.amount??"")}" placeholder="0" ${ro}><em>${x.kind==="pct"?"%":x.kind==="fx"?esc(CX_SYM[cur]||cur):"원"}</em></div><select class="cx-in" data-cxc="kind" data-id="${esc(x.id)}" ${ro}>${CX_KIND.map(([k,l])=>`<option value="${k}" ${k===(x.kind||"unit")?"selected":""}>${l}</option>`).join("")}</select><select class="cx-in" data-cxc="group" data-id="${esc(x.id)}" ${ro} ${x.kind==="pct"?"disabled":""}><option value="cost" ${x.group!=="sell"?"selected":""}>원가에 포함</option><option value="sell" ${x.group==="sell"?"selected":""}>판매 비용</option></select><button class="stk-del" data-cx-del-row="${esc(x.id)}" aria-label="항목 삭제" ${ro}>${icon("trash",13)}</button></div>`).join("")||`<p class="cx-empty">아직 직접 추가한 항목이 없습니다.</p>`}
+    if(id==="custom")return `<section class="panel cx-sec"><header><h3><span class="cx-tag ${CX_TAG[id][1]}">${CX_TAG[id][0]}</span>${title}</h3>${desc?`<p>${desc}</p>`:""}</header><div class="cx-custom">${(c.custom||[]).map(x=>`<div class="cx-row" data-row="${esc(x.id)}"><input class="cx-in" data-cxc="label" data-id="${esc(x.id)}" value="${esc(x.label||"")}" placeholder="항목 이름 (예: 촬영비, 검수비)" ${ro}><div class="cx-ib"><input class="cx-in" data-cxc="amount" data-id="${esc(x.id)}" inputmode="decimal" value="${esc(x.amount??"")}" placeholder="0" ${ro}><em>${x.kind==="pct"?"%":x.kind==="fx"?esc(CX_SYM[cur]||cur):"원"}</em></div><select class="cx-in" data-cxc="kind" data-id="${esc(x.id)}" ${ro}>${CX_KIND.map(([k,l])=>`<option value="${k}" ${k===(x.kind||"unit")?"selected":""}>${l}</option>`).join("")}</select><select class="cx-in" data-cxc="group" data-id="${esc(x.id)}" ${ro} ${x.kind==="pct"?"disabled":""}><option value="cost" ${x.group!=="sell"?"selected":""}>원가에 포함</option><option value="sell" ${x.group==="sell"?"selected":""}>판매 비용</option></select><button class="stk-del" data-cx-del-row="${esc(x.id)}" aria-label="항목 삭제" ${ro}>${icon("trash",13)}</button></div>`).join("")||`<p class="cx-empty">아직 직접 추가한 항목이 없습니다.</p>`}
       <button class="btn sm" data-cx-add-row ${ro}>${icon("plus",13)} 항목 추가</button></div></section>`;
-    return `<section class="panel cx-sec"><header><h3>${title}</h3>${desc?`<p>${desc}</p>`:""}</header><div class="cx-grid">${CX_F.filter(f=>f[0]===id).map(field).join("")}</div></section>`}).join("");
+    return `<section class="panel cx-sec"><header><h3><span class="cx-tag ${CX_TAG[id][1]}">${CX_TAG[id][0]}</span>${title}</h3>${desc?`<p>${desc}</p>`:""}</header><div class="cx-grid">${CX_F.filter(f=>f[0]===id).map(field).join("")}</div></section>`}).join("");
   return head+`<div class="cx-layout"><div class="cx-main">${secs}<div class="cx-actions"><button class="btn" data-cx-dup ${ro}>${icon("plus",13)} 이 계산 복제</button><button class="btn ghost danger-t" data-cx-del ${ro}>${icon("trash",13)} 이 계산 삭제</button><span class="muted">${esc(c.createdBy||"")} 작성 · ${fmtTime(c.updatedAt)} 저장</span></div></div><aside class="cx-side" id="cx-side"></aside></div>`}
 function calcPaint(){const c=cxCur(),el=$("#cx-side");if(!c||!el)return;const r=calcCompute(c),v=c.v||{};
   const good=r.profit>=0,share=x=>r.sale>0?Math.max(0,x)/r.sale*100:0;
-  const bar=r.sale>0?`<div class="cx-bar" aria-label="판매가 구성"><i class="c" style="width:${Math.min(100,share(r.landed))}%"></i><i class="s" style="width:${Math.min(100-Math.min(100,share(r.landed)),share(r.sell))}%"></i><i class="p" style="width:${Math.max(0,100-share(r.landed)-share(r.sell))}%"></i></div><div class="cx-legend"><span><b class="c"></b>원가 ${pctS(r.costRate)}</span><span><b class="s"></b>판매 비용 ${pctS(r.sale?r.sell/r.sale*100:NaN)}</span><span><b class="p"></b>이익 ${pctS(r.margin)}</span></div>`:"";
+  const bw=[Math.min(100,share(r.landed)),Math.min(100-Math.min(100,share(r.landed)),share(r.sell)),Math.max(0,100-share(r.landed)-share(r.sell))],pb=CXT.bar||bw;CXT.barNext=bw;
+  const bar=r.sale>0?`<div class="cx-bar" aria-label="판매가 구성"><i class="c" style="width:${pb[0]}%"></i><i class="s" style="width:${pb[1]}%"></i><i class="p" style="width:${pb[2]}%"></i></div><div class="cx-legend"><span><b class="c"></b>원가 ${pctS(r.costRate)}</span><span><b class="s"></b>판매 비용 ${pctS(r.sale?r.sell/r.sale*100:NaN)}</span><span><b class="p"></b>이익 ${pctS(r.margin)}</span></div>`:"";
   const rows=g=>r.L.filter(x=>x.g===g).map(x=>`<li class="${x.custom?"cu":""}"><span>${esc(x.label)}${x.note?`<small>${esc(x.note)}</small>`:""}</span><b class="${x.amt<0?"plus":""}">${x.amt<0?"+":""}${wonR(Math.abs(x.amt))}</b></li>`).join("");
-  el.innerHTML=`<div class="panel cx-sum"><div class="cx-sum-h"><strong>${esc(v.name||"이름 없는 계산")}</strong><span>개당 기준 · 원</span></div>
-    <div class="cx-hero ${good?"":"neg-bg"}"><span>개당 순이익</span><b>${wonR(r.profit)}원</b><em>마진율 ${pctS(r.margin)}</em></div>
+  el.innerHTML=`<div class="panel cx-sum"><div class="cx-sum-h"><strong>${esc(v.name||"이름 없는 계산")}</strong><span>개당 기준 · <em class="cx-save ${S.cxSave||"saved"}">${S.cxSave==="saving"?"저장 중…":"저장됨"}</em></span></div>
+    <div class="cx-hero ${good?"pos-bg":"neg-bg"}"><span>개당 순이익 · ${good?"수익":"손실"}</span><b data-tw="profit" data-val="${r.profit}" data-fmt="won">${wonR(r.profit)}원</b><em data-tw="margin" data-val="${Number.isFinite(r.margin)?r.margin:""}" data-fmt="pct">마진율 ${pctS(r.margin)}</em></div>
     ${bar}
-    <div class="cx-kpi"><div><span>실판매가</span><b>${wonR(r.sale)}</b></div><div><span>개당 원가</span><b>${wonR(r.landed)}</b></div><div><span>판매 비용</span><b>${wonR(r.sell)}</b></div><div><span>마크업</span><b>${pctS(r.markup)}</b></div></div>
+    <div class="cx-kpi"><div><span>실판매가</span><b data-tw="sale" data-val="${r.sale}" data-fmt="num">${wonR(r.sale)}</b></div><div><span>개당 원가</span><b data-tw="landed" data-val="${r.landed}" data-fmt="num">${wonR(r.landed)}</b></div><div><span>판매 비용</span><b data-tw="sell" data-val="${r.sell}" data-fmt="num">${wonR(r.sell)}</b></div><div><span>마크업</span><b data-tw="markup" data-val="${Number.isFinite(r.markup)?r.markup:""}" data-fmt="pctb">${pctS(r.markup)}</b></div></div>
     <button class="btn sm cx-toggle" data-cx-more>${S.cxMore?"간단히 보기":"자세히 보기 (원가 구성 · 가격 가이드)"}</button><div class="cx-more ${S.cxMore?"open":""}">
     <div class="cx-block"><h4>원가 구성 <b>${wonR(r.landed)}</b></h4><ul>${rows("cost")||`<li class="none">매입 단가를 넣어주세요</li>`}</ul></div>
     <div class="cx-block"><h4>판매 비용 <b>${wonR(r.sell)}</b></h4><ul>${rows("sell")||`<li class="none">수수료·배송비를 넣으면 여기에 정리됩니다</li>`}</ul></div>
@@ -1790,9 +1957,10 @@ function calcPaint(){const c=cxCur(),el=$("#cx-side");if(!c||!el)return;const r=
       <li><span>손익분기 정가<small>지금 할인 조건 기준</small></span><b>${Number.isFinite(r.bepList)?wonR(r.bepList):"–"}</b></li>
       <li class="hl"><span>목표 마진 ${pctS(r.tgt)} 판매가</span><b>${Number.isFinite(r.tgtSale)?wonR(r.tgtSale):"–"}</b></li>
       <li class="hl"><span>목표 마진 ${pctS(r.tgt)} 정가</span><b>${Number.isFinite(r.tgtList)?wonR(r.tgtList):"–"}</b></li></ul></div>
-    <div class="cx-block"><h4>입고 ${wonR(r.q)}개 기준</h4><ul><li><span>총 매출</span><b>${wonR(r.total.rev)}</b></li><li><span>총 투입 원가</span><b>${wonR(r.total.inv)}</b></li><li class="hl"><span>총 이익</span><b class="${r.total.profit<0?"neg":""}">${wonR(r.total.profit)}</b></li>${r.ivat?`<li><span>수입 부가세 (선납 · 환급)<small>원가에는 넣지 않았습니다</small></span><b>${wonR(r.ivat*r.q)}</b></li>`:""}</ul></div></div></div>`}
+    <div class="cx-block"><h4>입고 ${wonR(r.q)}개 기준</h4><ul><li><span>총 매출</span><b>${wonR(r.total.rev)}</b></li><li><span>총 투입 원가</span><b>${wonR(r.total.inv)}</b></li><li class="hl"><span>총 이익</span><b class="${r.total.profit<0?"neg":"pos"}" data-tw="tprofit" data-val="${r.total.profit}" data-fmt="num">${wonR(r.total.profit)}</b></li>${r.ivat?`<li><span>수입 부가세 (선납 · 환급)<small>원가에는 넣지 않았습니다</small></span><b>${wonR(r.ivat*r.q)}</b></li>`:""}</ul></div></div></div>`;cxMotion(el)}
 let cxT=0;
-function cxSave(c){c.updatedAt=Date.now();clearTimeout(cxT);cxT=setTimeout(()=>put("calcs",{...c}),500)}
+function cxSave(c){c.updatedAt=Date.now();clearTimeout(cxT);S.cxSave="saving";cxSaveMark();cxT=setTimeout(()=>{Promise.resolve(put("calcs",{...c})).then(()=>{S.cxSave="saved";cxSaveMark(true)})},500)}
+function cxSaveMark(done){const e=$(".cx-save");if(!e)return;e.className="cx-save "+(S.cxSave||"saved");e.textContent=S.cxSave==="saving"?"저장 중…":"저장됨";if(done&&!RM.matches)e.animate([{opacity:.3,transform:"translateY(2px)"},{opacity:1,transform:"none"}],{duration:200,easing:"ease-out"})}
 document.addEventListener("input",e=>{const el=e.target.closest&&e.target.closest(".cx-in");if(!el||S.nav!=="calc")return;const c=cxCur();if(!c)return;
   if(el.dataset.cx){c.v={...(c.v||{})};c.v[el.dataset.cx]=el.type==="checkbox"?el.checked:el.value}
   else if(el.dataset.cxc){const x=(c.custom||[]).find(y=>y.id===el.dataset.id);if(x)x[el.dataset.cxc]=el.value}
@@ -1801,6 +1969,47 @@ document.addEventListener("input",e=>{const el=e.target.closest&&e.target.closes
 document.addEventListener("change",e=>{const el=e.target.closest&&e.target.closest(".cx-in");if(!el||S.nav!=="calc")return;const c=cxCur();if(!c)return;
   if(el.dataset.cx==="currency"||el.dataset.cxc==="kind"||el.tagName==="SELECT"||el.type==="checkbox"){if(el.dataset.cx){c.v={...(c.v||{})};c.v[el.dataset.cx]=el.type==="checkbox"?el.checked:el.value}else{const x=(c.custom||[]).find(y=>y.id===el.dataset.id);if(x)x[el.dataset.cxc]=el.value}
     clearTimeout(cxT);c.updatedAt=Date.now();put("calcs",{...c});el.blur();render()}});
+
+/* ============ Liquid Glass motion layer (display only — never touches data) ============ */
+const RM=matchMedia("(prefers-reduced-motion: reduce)");
+const IND={};
+function slideInd(box,act,key,cls){if(!box)return;let ind=box.querySelector(":scope>."+cls);
+  if(!act){if(ind)ind.style.opacity="0";delete IND[key];return}
+  if(!ind){ind=document.createElement("span");ind.className=cls;ind.setAttribute("aria-hidden","true");box.prepend(ind)}
+  const r={x:act.offsetLeft,y:act.offsetTop,w:act.offsetWidth,h:act.offsetHeight},prev=IND[key],tf=q=>`translate(${q.x}px,${q.y}px)`;
+  ind.style.opacity="1";ind.style.width=r.w+"px";ind.style.height=r.h+"px";ind.style.transform=tf(r);
+  if(prev&&!RM.matches&&(Math.abs(prev.x-r.x)>1||Math.abs(prev.y-r.y)>1||Math.abs(prev.w-r.w)>1)){
+    const d=Math.hypot(r.x-prev.x,r.y-prev.y),k=Math.min(.14,d/700),vert=Math.abs(r.y-prev.y)>Math.abs(r.x-prev.x);
+    const mid={x:(prev.x+r.x)/2,y:(prev.y+r.y)/2},sq=vert?`scale(${1-k*.5},${1+k})`:`scale(${1+k},${1-k*.5})`;
+    ind.animate([{transform:tf(prev),width:prev.w+"px",height:prev.h+"px"},{offset:.42,transform:tf(mid)+" "+sq,width:(prev.w+r.w)/2+"px",height:(prev.h+r.h)/2+"px"},{transform:tf(r),width:r.w+"px",height:r.h+"px"}],{duration:Math.round(240+Math.min(110,d/4)),easing:"cubic-bezier(.32,.72,0,1)"})}
+  IND[key]=r}
+function enhanceSegs(root){$$(".seg",root||document).forEach(sg=>{const key="seg:"+(sg.dataset.segKey||sg.className+"|"+[...sg.querySelectorAll(":scope>button")].map(b=>b.dataset.mmTab||b.dataset.view||b.dataset.msgtab||b.dataset.auth||b.dataset.ship||b.dataset.mode||b.dataset.pmode||b.textContent.trim().replace(/\s*\d+$/,"")).join("|"));
+  sg.classList.add("has-ind");slideInd(sg,sg.querySelector(":scope>button.active"),key,"seg-ind")})}
+function motionAfterRender(){slideInd($("#nav"),$("#nav button.active"),"nav","nav-ind");slideInd($("#tabbar"),$("#tabbar button.active"),"tab","nav-ind");enhanceSegs();
+  const g=$(".month .grid");if(g){const d=parseISO(S.selected);slideInd(g,g.querySelector(".day.sel"),`cal:${d.getFullYear()}-${d.getMonth()}:${S.cursor&&S.cursor.getMonth()}`,"day-ind")}
+  if(S.pageAnim){S.pageAnim=false;if(!RM.matches){const v=$("#view");v.animate([{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"none"}],{duration:190,easing:"cubic-bezier(.2,.8,.2,1)"})}}}
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".seg"))requestAnimationFrame(()=>enhanceSegs())});
+window.addEventListener("resize",()=>{Object.keys(IND).forEach(k=>delete IND[k]);motionAfterRender()});
+/* glass refraction: the highlight follows the pointer inside the control only */
+let gxRaf=0;document.addEventListener("pointermove",e=>{if(RM.matches||e.pointerType!=="mouse"||gxRaf)return;const el=e.target.closest&&e.target.closest(".btn,.icon-btn,.me-chip,.nav button,.chip,.seg button");if(!el)return;
+  gxRaf=requestAnimationFrame(()=>{gxRaf=0;const r=el.getBoundingClientRect();el.style.setProperty("--gx",((e.clientX-r.left)/r.width*100).toFixed(1)+"%");el.style.setProperty("--gy",((e.clientY-r.top)/r.height*100).toFixed(1)+"%")})},{passive:true});
+/* header gets its glass edge once content scrolls underneath */
+let scRaf=0;window.addEventListener("scroll",()=>{if(scRaf)return;scRaf=requestAnimationFrame(()=>{scRaf=0;const t=$(".topbar");if(t)t.classList.toggle("scrolled",scrollY>4)})},{passive:true});
+/* dialogs morph out of the control that opened them */
+let LASTP=null;document.addEventListener("pointerdown",e=>{LASTP={x:e.clientX,y:e.clientY,t:Date.now()}},true);
+document.addEventListener("keydown",()=>{LASTP=null},true);
+function dlgMorphIn(d){if(RM.matches)return;const r=d.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;const p=LASTP&&Date.now()-LASTP.t<1200?LASTP:null;
+  const dx=p?(p.x-cx)*.42:0,dy=p?(p.y-cy)*.42:8;d.animate([{opacity:0,transform:`translate(${dx}px,${dy}px) scale(${p?.86:.97})`,filter:"blur(2px)"},{opacity:1,transform:"none",filter:"blur(0)"}],{duration:280,easing:"cubic-bezier(.32,.72,0,1)"})}
+/* calculator: numbers ease between values on screen; the computed values themselves are untouched */
+const CXT={};let cxTok=0;
+function cxFmt(v,f){if(f==="won")return wonR(v)+"원";if(f==="pct")return "마진율 "+pctS(v);if(f==="pctb")return pctS(v);return wonR(v)}
+function cxMotion(root){const tok=++cxTok;const bars=$$(".cx-bar i",root);
+  if(CXT.barNext){const nb=CXT.barNext;if(RM.matches)bars.forEach((b,i)=>b.style.width=nb[i]+"%");else requestAnimationFrame(()=>bars.forEach((b,i)=>b.style.width=nb[i]+"%"));CXT.bar=nb}
+  $$("[data-tw]",root).forEach(el=>{const k=el.dataset.tw,raw=el.dataset.val,to=raw===""?NaN:+raw,from=CXT[k];CXT[k]=to;
+    if(!Number.isFinite(to)||!Number.isFinite(from)||Math.abs(from-to)<.005)return;
+    if(!RM.matches){const f=el.dataset.fmt,t0=performance.now(),D=260;el.textContent=cxFmt(from,f);
+      const step=now=>{if(tok!==cxTok)return;const q=Math.min(1,(now-t0)/D),e=1-Math.pow(1-q,3);el.textContent=cxFmt(from+(to-from)*e,f);if(q<1)requestAnimationFrame(step);else el.textContent=cxFmt(to,f)};requestAnimationFrame(step)}
+    const hl=el.closest(".cx-kpi>div,.cx-hero,li")||el;hl.classList.remove("tw-flash");void hl.offsetWidth;hl.classList.add("tw-flash")})}
 
 /* ============ notes ============ */
 function renderNotes(){
