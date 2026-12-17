@@ -1224,6 +1224,13 @@ select.cz-in{padding:0 10px;text-align:left;text-align-last:right;font-weight:60
 .stk tr.kdate-h td[colspan]{background:#F5F7FA;padding:7px 10px;font-size:12.5px;border-bottom:1px solid var(--line)}
 .stk tr.kdate-h td[colspan] b{font-weight:800;color:var(--ink);margin-right:10px}.stk tr.kdate-h td[colspan] span{color:var(--ink-3);font-weight:600}
 .sec-head .tools .seg{margin-right:4px}
+
+.stk th.kusd,.stk td.kusd{min-width:108px}.kusd-w{display:flex;align-items:center;gap:2px}.kusd-w em{font-style:normal;font-weight:700;color:var(--ink-3);font-size:12px}
+.kusd-krw{display:block;text-align:right;font-size:10.5px;color:var(--ink-3);margin-top:-3px;white-space:nowrap}
+.stk td.kfx{min-width:150px;font-size:12px;line-height:1.3;padding:4px 8px}.stk td.kfx b{display:block;font-size:12px;font-weight:700}.stk td.kfx small{display:block;color:var(--ink-3);font-size:11px}
+.kfx-a{display:flex;gap:8px;margin-top:2px}.kfx-a .cz-link{font-size:11px}
+.stk th.kusd,.stk td.kusd,.stk th.kfx,.stk td.kfx{background:#F7F8FC}
+.stk td.kmemo-c,.stk th.kmemo-c{min-width:150px}
 </style>
 
 <section class="auth" id="auth" hidden>
@@ -1426,7 +1433,7 @@ function startSession(me){hideAuth();MM.mounted=false;CELLS.stop();S.meId=me.id;
   if(DB){DB.poll();return}
   DB=serverDB();S.mode="db";setSync("","불러오는 중…","서버에서 데이터를 받는 중");
   const pending=new Set(COLS);const timer=setTimeout(()=>{if(pending.size){S.loaded=true;scheduleRender()}},10000);
-  COLS.forEach(c=>DB.collection(c).onSnapshot(snap=>{const inc=snap.docs.map(d=>Object.assign({},d.data(),{id:d.id}));S[c]=c==="calcs"?inc.map(d=>{const l=S.calcs.find(x=>x.id===d.id);return l&&(l.updatedAt||0)>(d.updatedAt||0)?l:d}):inc;if(pending.delete(c)&&!pending.size){clearTimeout(timer);S.loaded=true}scheduleRender()}));
+  COLS.forEach(c=>DB.collection(c).onSnapshot(snap=>{const inc=snap.docs.map(d=>Object.assign({},d.data(),{id:d.id}));S[c]=(c==="calcs"||c==="stock"||c==="kstock")?inc.map(d=>{const l=S[c].find(x=>x.id===d.id);return l&&(l.updatedAt||0)>(d.updatedAt||0)?l:d}):inc;if(pending.delete(c)&&!pending.size){clearTimeout(timer);S.loaded=true}scheduleRender()}));
   DB.poll()}
 async function logout(){try{await api("/api/logout",{method:"POST"})}catch(e){}location.reload()}
 async function boot(){
@@ -1448,7 +1455,7 @@ function visibleItems(){const pm=projMap();return S.items.filter(it=>isISO(it.ev
 const byTime=(a,b)=>String(a.eventDate).localeCompare(String(b.eventDate))||String(a.time||"99").localeCompare(String(b.time||"99"))||String(a.title).localeCompare(String(b.title));
 
 /* ============ shell ============ */
-const NAV=[{id:"calendar",label:"캘린더",eyebrow:"Business Calendar",icon:"cal"},{id:"projects",label:"작전실",eyebrow:"War Room",icon:"flame"},{id:"mindmap",label:"마인드맵",eyebrow:"Mind Map",icon:"map"},{id:"team",label:"업무현황",eyebrow:"Team Board",icon:"users"},{id:"notes",label:"메모장",eyebrow:"Notebook",icon:"note"},{id:"stock",label:"재고현황",eyebrow:"Inventory",icon:"box"},{id:"kstock",label:"재고현황 - KITS",short:"KITS 재고",eyebrow:"Inventory KITS",icon:"box"},{id:"calc",label:"원가계산기",short:"원가계산",eyebrow:"Cost Calculator",icon:"calc"}];
+const NAV=[{id:"calendar",label:"캘린더",eyebrow:"Business Calendar",icon:"cal"},{id:"projects",label:"작전실",eyebrow:"War Room",icon:"flame"},{id:"mindmap",label:"마인드맵",eyebrow:"Mind Map",icon:"map"},{id:"team",label:"업무현황",eyebrow:"Team Board",icon:"users"},{id:"notes",label:"메모장",eyebrow:"Notebook",icon:"note"},{id:"stock",label:"재고현황",eyebrow:"Inventory",icon:"box"},{id:"kstock",label:"원가리스트 - KITS",short:"KITS 원가",eyebrow:"Cost list KITS",icon:"box"},{id:"calc",label:"원가계산기",short:"원가계산",eyebrow:"Cost Calculator",icon:"calc"}];
 function renderNav(){
   const counts={calendar:S.items.length,projects:projects().length,mindmap:"",notes:S.notes.length,team:unreadMemos().length||"",stock:stockRows({st:"stock"}).length,kstock:stockRows({st:"kstock"}).length||"",calc:S.calcs.length||""};
   $("#nav").innerHTML=`<span class="eyebrow">메뉴</span>`+NAV.map(n=>`<button data-nav="${n.id}" class="${S.nav===n.id?"active":""}">${icon(n.icon,18)}<span>${n.label}</span><span class="count">${S.loaded&&counts[n.id]!==""?counts[n.id]:""}</span></button>`).join("");
@@ -1469,7 +1476,7 @@ function render(){if((S.nav==="team"||S.nav==="stock"||S.nav==="kstock"||S.nav==
   else if(S.nav==="mindmap")MM.mountOrUpdate(v);
   else if(S.nav==="team"){v.innerHTML=renderTeam();boardAfter();if(S.bLink)$$(".bcv").forEach(c=>c.classList.add("linking"))}
   else if(S.nav==="calc"){v.innerHTML=renderCalc();calcFxPaint();calcPaint();loadFx()}
-  else if(S.nav==="stock"||S.nav==="kstock"){stkSwapState();const ae=document.activeElement,pos=ae&&ae.id==="sf-q"?ae.selectionStart:null;v.innerHTML=renderStock();if(pos!=null){const n=$("#sf-q");if(n){n.focus({preventScroll:true});try{n.setSelectionRange(pos,pos)}catch(_){}}}stockSeedCheck()}
+  else if(S.nav==="stock"||S.nav==="kstock"){stkSwapState();if(S.nav==="kstock")loadFx();const ae=document.activeElement,pos=ae&&ae.id==="sf-q"?ae.selectionStart:null;v.innerHTML=renderStock();if(pos!=null){const n=$("#sf-q");if(n){n.focus({preventScroll:true});try{n.setSelectionRange(pos,pos)}catch(_){}}}stockSeedCheck()}
   document.body.classList.toggle("bz-open",S.nav==="team"&&!!S.bigBoard);
   if(S.nav==="projects")WR.mount();
   motionAfterRender();
@@ -1888,15 +1895,21 @@ const STOCK_SEED=[["보조배터리","QP1000C","화이트",38,28500],["보조배
 const won=n=>(Math.round(+n||0)).toLocaleString("ko-KR");
 const toNum=v=>{const n=parseInt(String(v??"").replace(/[^\d-]/g,""),10);return Number.isFinite(n)?n:0};
 const KMELT='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><circle cx="12" cy="6" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="18" r="1.6" fill="currentColor" stroke="none"/></svg>';
+const usdFmt=n=>(+n).toLocaleString("ko-KR",{maximumFractionDigits:4});
+function fxDayISO(){const t=FX.data&&FX.data.updated?new Date(FX.data.updated):new Date();return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`}
+function kitsFxSnap(r){const rate=fxRate("USD");return rate?{fxRate:rate,fxDate:fxDayISO()}:{}}
 function kDateLabel(d){const m=String(d||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?`${m[1]}. ${+m[2]}. ${+m[3]}.`:"발주일 미입력"}
-function kitsBody(rows,inp,me,ro){const byDate=!!S.kDateView,COLS=12;let body="";
+function kitsBody(rows,inp,me,ro){const byDate=!!S.kDateView,COLS=15;let body="";
   const row=(r,catCell)=>{const sl=salesOf(r.id),sq=sl.reduce((n,x)=>n+toNum(x.qty),0),sv=sl.reduce((n,x)=>n+toNum(x.qty)*toNum(x.price),0);
     return `<tr data-row="${esc(r.id)}">${catCell}<td class="kdate-c"><input type="date" class="stk-in kd" data-stk="${esc(r.id)}" data-f="orderDate" value="${esc(r.orderDate||"")}" aria-label="발주일" ${ro}></td>
       <td class="kprod"><input class="stk-in" data-stk="${esc(r.id)}" data-f="product" value="${esc(r.product||"")}" placeholder="구성품 입력" aria-label="구성품" ${ro}></td>
       <td>${inp(r,"color")}</td><td class="n">${inp(r,"qty")}</td>
       <td class="n kcost"><span class="kcost-w" ${r.costMemo?`title="${esc(r.costMemo)}"`:""}>${inp(r,"cost")}${me?`<button class="kmelt" data-kmelt="${esc(r.id)}" title="금액 녹이기 (수량으로 나누기)" aria-label="금액 녹이기">${KMELT}</button>`:""}</span>${r.costMemo?`<small class="kmemo">${esc(r.costMemo)}</small>`:""}</td>
+      <td class="n kusd"><span class="kusd-w"><em>$</em><input class="stk-in num kusd-in" data-stk="${esc(r.id)}" data-f="costUsd" value="${r.costUsd!==""&&r.costUsd!=null?usdFmt(r.costUsd):""}" inputmode="decimal" aria-label="달러" ${ro}></span>${toF(r.costUsd)&&r.fxRate?`<small class="kusd-krw">= ${won(Math.round(toF(r.costUsd)*r.fxRate))}원</small>`:""}</td>
+      <td class="kfx">${r.fxDate&&r.fxRate?`<b>${kDateLabel(r.fxDate)} 기준</b><small>1달러 = ${fxFmt(r.fxRate)}원</small>${me?`<span class="kfx-a"><button class="cz-link" data-kfx-apply="${esc(r.id)}" title="달러 × 환율을 원가로">원가로 넣기</button><button class="cz-link" data-kfx-refresh="${esc(r.id)}" title="오늘 환율로 다시 계산">최신 환율로</button></span>`:""}`:`<small class="muted">${toF(r.costUsd)?"환율 불러오는 중":"달러를 넣으면 기록"}</small>`}</td>
       <td class="n">${inp(r,"price")}</td><td class="n calc" data-amt="${esc(r.id)}">${won(toNum(r.qty)*toNum(r.price))}</td>
       <td class="n sale">${inp(r,"salePrice","",won(r.price))}</td><td class="n sale calc">${sq?won(sq):"–"}</td><td class="n sale calc strong">${sv?won(sv):"–"}</td>
+      <td class="kmemo-c"><input class="stk-in" data-stk="${esc(r.id)}" data-f="memo" value="${esc(r.memo||"")}" placeholder="메모" aria-label="메모" ${ro}></td>
       <td class="act">${me?`<button class="btn sm primary" data-sale="${esc(r.id)}">${icon("plus",12)} 판매</button><button class="stk-del" data-stk-del="${esc(r.id)}" aria-label="행 삭제">${icon("trash",13)}</button>`:""}</td></tr>`};
   stockGroups(rows).forEach(g=>{const rs=g.prods.map(p=>p.rows[0]);let segs=[{date:null,rows:rs}];
     if(byDate){const m=new Map();rs.slice().sort((a,b)=>String(b.orderDate||"0").localeCompare(String(a.orderDate||"0"))).forEach(r=>{const k=r.orderDate||"";if(!m.has(k))m.set(k,[]);m.get(k).push(r)});segs=[...m].map(([date,rows])=>({date,rows}))}
@@ -1922,7 +1935,7 @@ function openMelt(id){const r=S[SK().st].find(x=>x.id===id),me=myMember();if(!r|
       const now=S[SK().st].find(x=>x.id===id)||r;put(SK().st,{...now,cost:c.val,costMemo:c.memo,updatedAt:Date.now()});toast(`원가를 ${won(c.val)}원으로 넣었습니다`)}})}
 function stkSwapState(){const st=S._stkState||(S._stkState={});if(S._stkCtx===S.nav)return;if(S._stkCtx)st[S._stkCtx]={cat:S.stockCat,f:S.saleF};const n=st[S.nav]||{};S.stockCat=n.cat||"";S.saleF=n.f||null;S._stkCtx=S.nav}
 async function kitsImport(){const src=stockRows({st:"stock"});if(!src.length){toast("가져올 재고현황 품목이 없습니다.");return}
-  if(!await askConfirm(`재고현황의 품목 ${src.length}개(품목·제품·컬러·수량·판매가)를 KITS로 복사할까요? 판매 기록은 복사하지 않고, 원가는 비어 있게 들어옵니다.`,"가져오기"))return;
+  if(!await askConfirm(`재고현황의 품목 ${src.length}개(품목·제품·컬러·수량·판매가)를 원가리스트 - KITS로 복사할까요? 판매 기록은 복사하지 않고, 원가는 비어 있게 들어옵니다.`,"가져오기"))return;
   const have=stockRows({st:"kstock"}),base=have.length?have[have.length-1].order||0:0,now=Date.now();
   const docs=src.map((r,i)=>({id:uid("k"),category:r.category||"",product:r.product||"",color:r.color||"",qty:r.qty??0,cost:"",price:r.price??0,salePrice:r.salePrice??"",order:base+(i+1)*10,createdAt:now,updatedAt:now}));toast(`품목 ${docs.length}개를 가져오는 중…`);for(let i=0;i<docs.length;i+=10)await Promise.all(docs.slice(i,i+10).map(d=>put("kstock",d)));
   toast(`품목 ${src.length}개를 가져왔습니다`);render()}
@@ -1948,11 +1961,11 @@ function renderStock(){const all=stockRows(),cats=[...new Set(all.map(r=>r.categ
           <td>${inp(r,"color")}</td><td class="n">${inp(r,"qty")}</td>${SK().kits?`<td class="n kcost">${inp(r,"cost")}</td>`:""}<td class="n">${inp(r,"price")}</td><td class="n calc" data-amt="${esc(r.id)}">${won(toNum(r.qty)*toNum(r.price))}</td>
           <td class="n sale">${inp(r,"salePrice","",won(r.price))}</td><td class="n sale calc">${sq?won(sq):"–"}</td><td class="n sale calc strong">${sv?won(sv):"–"}</td>
           <td class="act">${me?`<button class="btn sm primary" data-sale="${esc(r.id)}">${icon("plus",12)} 판매</button><button class="stk-del" data-stk-del="${esc(r.id)}" aria-label="행 삭제">${icon("trash",13)}</button>`:""}</td></tr>`})})});
-  return `${loadingNote()}<div class="sec-head"><div><h2>${SK().kits?"재고현황 - KITS":"재고현황"}</h2><p>모든 칸을 눌러 바로 고칠 수 있습니다. Enter를 누르면 아래 칸으로 이동하고, 판매를 기록하면 재고 수량에서 빠집니다.</p></div>${SK().kits?`<div class="tools"><div class="seg" data-seg-key="kview" role="group" aria-label="보기"><button class="${S.kDateView?"":"active"}" data-kview="0">기본 보기</button><button class="${S.kDateView?"active":""}" data-kview="1">발주일별 보기</button></div><button class="btn sm" data-kits-import>${icon("copy",13)} 재고현황 품목 가져오기</button></div>`:""}</div>
+  return `${loadingNote()}<div class="sec-head"><div><h2>${SK().kits?"원가리스트 - KITS":"재고현황"}</h2><p>모든 칸을 눌러 바로 고칠 수 있습니다. Enter를 누르면 아래 칸으로 이동하고, 판매를 기록하면 재고 수량에서 빠집니다.</p></div>${SK().kits?`<div class="tools"><div class="seg" data-seg-key="kview" role="group" aria-label="보기"><button class="${S.kDateView?"":"active"}" data-kview="0">기본 보기</button><button class="${S.kDateView?"active":""}" data-kview="1">발주일별 보기</button></div><button class="btn sm" data-kits-import>${icon("copy",13)} 재고현황 품목 가져오기</button></div>`:""}</div>
   <div class="stk-sum panel"><div><span>재고 수량</span><b data-tot="q">${won(t.q)}</b></div><div><span>재고 금액</span><b data-tot="v">${won(t.v)}원</b></div><div class="s"><span>판매 수량</span><b>${won(t.sq)}</b></div><div class="s"><span>판매 금액</span><b>${won(t.sv)}원</b></div><div class="s"><span>이익금</span><b>${won(t.sp)}원</b></div></div>
   <div class="chips stk-chips"><button class="chip ${S.stockCat?"":"active"}" data-stk-cat="">전체 <b>${all.length}</b></button>${cats.map(c=>`<button class="chip ${S.stockCat===c?"active":""}" data-stk-cat="${esc(c)}">${esc(c)} <b>${all.filter(r=>(r.category||"미분류")===c).length}</b></button>`).join("")}</div>
-  ${all.length?`<div class="panel stk-wrap"><table class="stk"><thead><tr><th>품목</th>${SK().kits?`<th class="kdate-c">발주일</th>`:""}<th>${SK().kits?"구성품":"제품"}</th><th>컬러</th><th class="n">수량</th>${SK().kits?`<th class="n kcost">원가</th>`:""}<th class="n">온라인 판매가</th><th class="n">재고 금액</th><th class="n sale">판매가</th><th class="n sale">판매 수량</th><th class="n sale">판매 금액</th><th></th></tr></thead>
-    <tbody>${body}</tbody><tfoot><tr><td colspan="${SK().kits?4:3}">합계 ${S.stockCat?`· ${esc(S.stockCat)}`:""}</td><td class="n" data-tot="q2">${won(t.q)}</td>${SK().kits?`<td class="kcost"></td>`:""}<td></td><td class="n" data-tot="v2">${won(t.v)}</td><td class="sale"></td><td class="n sale">${won(t.sq)}</td><td class="n sale">${won(t.sv)}</td><td></td></tr></tfoot></table></div>`
+  ${all.length?`<div class="panel stk-wrap"><table class="stk"><thead><tr><th>품목</th>${SK().kits?`<th class="kdate-c">발주일</th>`:""}<th>${SK().kits?"구성품":"제품"}</th><th>컬러</th><th class="n">수량</th>${SK().kits?`<th class="n kcost">원가</th><th class="n kusd">달러</th><th class="kfx">환율 기준</th>`:""}<th class="n">온라인 판매가</th><th class="n">재고 금액</th><th class="n sale">판매가</th><th class="n sale">판매 수량</th><th class="n sale">판매 금액</th>${SK().kits?`<th class="kmemo-c">메모</th>`:""}<th></th></tr></thead>
+    <tbody>${body}</tbody><tfoot><tr><td colspan="${SK().kits?4:3}">합계 ${S.stockCat?`· ${esc(S.stockCat)}`:""}</td><td class="n" data-tot="q2">${won(t.q)}</td>${SK().kits?`<td class="kcost"></td><td class="kusd"></td><td class="kfx"></td>`:""}<td></td><td class="n" data-tot="v2">${won(t.v)}</td><td class="sale"></td><td class="n sale">${won(t.sq)}</td><td class="n sale">${won(t.sv)}</td>${SK().kits?`<td class="kmemo-c"></td>`:""}<td></td></tr></tfoot></table></div>`
     :`<div class="panel"><div class="empty-block"><strong>${S.loaded?"재고를 불러오는 중이거나 아직 품목이 없습니다":"공유 데이터를 불러오는 중…"}</strong><span>품목 추가로 첫 행을 만들 수 있습니다.</span></div></div>`}
   ${renderSalesLog(all,me)}`}
 const saleAmt=x=>toNum(x.qty)*toNum(x.price);
@@ -2009,7 +2022,9 @@ function stockRefreshCalc(id){const r=S[SK().st].find(x=>x.id===id),c=$(`[data-a
   [["q",won(t.q)],["q2",won(t.q)],["v",won(t.v)+"원"],["v2",won(t.v)]].forEach(([k,v])=>{const e=$(`[data-tot="${k}"]`);if(e)e.textContent=v})}
 function stockCommit(el){const f=el.dataset.f||el.dataset.grp,num=["qty","cost","price","salePrice"].includes(f);let v=el.value.trim();
   if(el.dataset.grp){for(const id of el.dataset.ids.split(",")){const r=S[SK().st].find(x=>x.id===id);if(r&&(r[f]||"")!==v)put(SK().st,{...r,[f]:v,updatedAt:Date.now()})}return}
-  const r=S[SK().st].find(x=>x.id===el.dataset.stk);if(!r)return;const nv=num?(v===""&&f==="salePrice"?"":toNum(v)):v;
+  const r=S[SK().st].find(x=>x.id===el.dataset.stk);if(!r)return;
+  if(f==="costUsd"){const nu=v===""?"":toF(v);el.value=nu===""?"":usdFmt(nu);if(r.costUsd===nu)return;r.costUsd=nu;put(SK().st,{...r,costUsd:nu,...(nu===""?{}:kitsFxSnap(r)),updatedAt:Date.now()});return}
+  const nv=num?(v===""&&f==="salePrice"?"":toNum(v)):v;
   if(num)el.value=nv===""?"":won(nv);if(r[f]===nv)return;r[f]=nv;put(SK().st,{...r,updatedAt:Date.now()});stockRefreshCalc(r.id)}
 document.addEventListener("change",e=>{const el=e.target.closest&&e.target.closest(".stk-in");if(el)stockCommit(el)});
 document.addEventListener("focusin",e=>{const el=e.target.closest&&e.target.closest(".stk-in.num");if(el){el.value=el.value.replace(/,/g,"");setTimeout(()=>{try{el.select()}catch(_){}},0)}});
@@ -2485,6 +2500,8 @@ document.addEventListener("click",async e=>{
   if(a("[data-kits-import]")){kitsImport();return}
   if((el=a("[data-kview]"))){S.kDateView=el.dataset.kview==="1";render();return}
   if((el=a("[data-kmelt]"))){openMelt(el.dataset.kmelt);return}
+  if((el=a("[data-kfx-refresh]"))){const r=S[SK().st].find(x=>x.id===el.dataset.kfxRefresh),snap=r&&kitsFxSnap(r);if(r&&snap.fxRate){put(SK().st,{...r,...snap,updatedAt:Date.now()});toast(`${kDateLabel(snap.fxDate)} 환율(1달러 = ${fxFmt(snap.fxRate)}원)로 바꿨습니다`)}else toast("환율을 아직 불러오지 못했습니다. 잠시 후 다시 눌러주세요.");return}
+  if((el=a("[data-kfx-apply]"))){const r=S[SK().st].find(x=>x.id===el.dataset.kfxApply);if(r&&toF(r.costUsd)&&r.fxRate){const val=Math.round(toF(r.costUsd)*r.fxRate);put(SK().st,{...r,cost:val,costMemo:`$${usdFmt(r.costUsd)} × ${fxFmt(r.fxRate)}원 (${kDateLabel(r.fxDate)})`,updatedAt:Date.now()});toast(`원가를 ${won(val)}원으로 넣었습니다`)}return}
   if((el=a("[data-stk-cat]"))){S.stockCat=el.dataset.stkCat;render();return}
   if(a("[data-stk-addrow]")){stockAddRow();return}
   if((el=a("[data-stk-add]"))){stockAddRow(el.dataset.stkAdd);return}
