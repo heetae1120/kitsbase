@@ -115,6 +115,33 @@ async function handleApi(request, env, url) {
 
   if (path === "/api/me" && method === "GET") return json({ user: publicUser(me) });
 
+  // 날짜별 달러 환율 (ECB 기준, 영업일이 아니면 직전 영업일). 날짜별로 캐시
+  if (path === "/api/fx-date" && method === "GET") {
+    const date = String(url.searchParams.get("date") || "");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail(400, "invalid_argument", "날짜 형식을 확인해주세요.");
+    const cache = caches.default, key = new Request("https://kitsbase.internal/fx-date/" + date);
+    const hit = await cache.match(key);
+    if (hit) return hit;
+    const sources = [
+      "https://api.frankfurter.dev/v1/" + date + "?base=USD&symbols=KRW",
+      "https://api.frankfurter.app/" + date + "?from=USD&to=KRW",
+    ];
+    for (const src of sources) {
+      try {
+        const r = await fetch(src, { headers: { accept: "application/json" } });
+        if (!r.ok) continue;
+        const d = await r.json();
+        const rate = d && d.rates && Number(d.rates.KRW);
+        if (!rate) continue;
+        const res = json({ date: d.date || date, asked: date, rate, source: "ECB" });
+        res.headers.set("cache-control", "public, max-age=86400");
+        await cache.put(key, res.clone());
+        return res;
+      } catch (e) { /* try the next source */ }
+    }
+    return fail(502, "fx_unavailable", "그 날짜의 환율을 불러오지 못했습니다. 환율을 직접 입력해주세요.");
+  }
+
   // 최신 환율 (원화 기준). 공급처는 하루 1회 갱신, 서버에서 30분 캐시
   if (path === "/api/fx" && method === "GET") {
     const cache = caches.default, key = new Request("https://kitsbase.internal/fx/v1");
