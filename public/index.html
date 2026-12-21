@@ -2141,6 +2141,7 @@ function fundNewCat(cb){openDialog({title:"새 분류",body:`<label class="field
 const fundKind=d=>String(d||"").replace(/\s*\(.*$/,"").replace(/_.*$/,"").trim()||"기타";
 const fundF=()=>S.fdf||(S.fdf={month:"",from:"",to:"",q:"",type:"",rc:"",cat:""});
 const fundDraft=()=>S.fdDraft||(S.fdDraft={date:"",cat:"",party:"",desc:"",type:"out",amt:"",rc:true,cb:(()=>{try{return localStorage.getItem("kitsbase:fd-cb")!=="0"}catch(_){return true}})(),memo:""});
+const fundMan=v=>{const m=Math.max(0.1,Math.round(v/1000)/10);return (m>=100?Math.round(m).toLocaleString("ko-KR"):String(m))+"만"};
 function fundNum(v){return toNum(v)?won(v):""}
 function renderFund(){const me=myMember(),ro=me?"":"disabled",led=fundLedger(),f=fundF(),d=fundDraft();
   const months=[...new Set(led.map(x=>(x.r.date||"").slice(0,7)).filter(Boolean))].sort();if(f.month&&!months.includes(f.month))f.month="";
@@ -2157,7 +2158,7 @@ function renderFund(){const me=myMember(),ro=me?"":"disabled",led=fundLedger(),f
   S.fdCalShown=calM;const cal=(()=>{const [y,m]=calM.split("-").map(Number),first=new Date(y,m-1,1).getDay(),dim=new Date(y,m,0).getDate(),td=todayISO();let c="";
     for(let i=0;i<first;i++)c+=`<span class="fc-d e"></span>`;
     for(let dd=1;dd<=dim;dd++){const k=`${calM}-${String(dd).padStart(2,"0")}`,v=day.get(k),sel=(f.from||f.to)&&k>=(f.from||"0")&&k<=(f.to||"9"),edge=k===f.from||k===f.to;
-      c+=`<button type="button" class="fc-d ${v?"has":""} ${sel?"sel":""} ${edge?"edge":""} ${k===td?"today":""} ${(first+dd-1)%7===0?"sun":""}" data-fd-day="${k}" title="${v?`${v.n}건 · 지급 ${won(v.o)}원${v.i?` · 수금 ${won(v.i)}원`:""}`:""}"><b>${dd}</b>${v&&v.o?`<small>${v.o>=10000?Math.round(v.o/1000).toLocaleString("ko-KR")+"천":won(v.o)}</small>`:v&&v.i?`<small class="pos">+</small>`:""}</button>`}
+      c+=`<button type="button" class="fc-d ${v?"has":""} ${sel?"sel":""} ${edge?"edge":""} ${k===td?"today":""} ${(first+dd-1)%7===0?"sun":""}" data-fd-day="${k}" title="${v?`${v.n}건 · 지급 ${won(v.o)}원${v.i?` · 수금 ${won(v.i)}원`:""}`:""}"><b>${dd}</b>${v&&v.o?`<small>${fundMan(v.o)}</small>`:v&&v.i?`<small class="pos">+</small>`:""}</button>`}
     return `<div class="fd-cal"><div class="fc-h"><button type="button" class="icon-btn sm" data-fd-cal="-1" aria-label="이전 달">‹</button><b>${y}년 ${m}월</b><button type="button" class="icon-btn sm" data-fd-cal="1" aria-label="다음 달">›</button></div>
       <div class="fc-w">${["일","월","화","수","목","금","토"].map(w=>`<span>${w}</span>`).join("")}</div><div class="fc-g">${c}</div><p class="fc-tip">날짜를 누르면 그날만, 다른 날을 한 번 더 누르면 그 사이 기간을 봅니다.</p></div>`})();
   const mon=new Map();led.forEach(x=>{const k=(x.r.date||"").slice(0,7);const m=mon.get(k)||{i:0,o:0,end:0};m.i+=toNum(x.r.inAmt);m.o+=toNum(x.r.outAmt);m.end=x.bal;mon.set(k,m)});
