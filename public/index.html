@@ -1279,6 +1279,23 @@ select.cz-in{padding:0 10px;text-align:left;text-align-last:right;font-weight:60
 .fa-row>input{height:34px;border:1px solid var(--line);border-radius:9px;padding:0 10px;font:inherit;min-width:0;background:#fff}
 @media (max-width:900px){.fd-add-row{grid-template-columns:1fr 1fr}.fd-add-row .w3{grid-column:1/-1}}
 .fd-imp{margin:4px 0 10px;grid-template-columns:repeat(5,minmax(0,1fr))}.fd-imp>div{padding:10px 4px}.fd-imp b{font-size:14.5px;white-space:nowrap}.fd-imp b.sm{font-size:13px}.fd-imp-acc{font-size:12.5px;margin:0 0 8px}
+
+.fd-fwrap{display:grid;grid-template-columns:292px minmax(0,1fr);gap:0;margin-bottom:12px;padding:0;overflow:hidden}
+.fd-fwrap .fd-f{margin:0;border-left:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none}
+.fd-cal{padding:12px 12px 10px}.fc-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.fc-h b{font-size:14px}
+.fc-h .icon-btn{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-size:16px;line-height:1;cursor:pointer;color:var(--ink-2)}
+.fc-w,.fc-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.fc-w span{font-size:11px;color:var(--ink-3);text-align:center;font-weight:600;padding:2px 0}.fc-w span:first-child{color:#D93D3D}
+.fc-d{height:38px;border:0;border-radius:8px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font:inherit;cursor:pointer;color:var(--ink-3);padding:0}
+.fc-d.e{cursor:default}.fc-d b{font-size:12.5px;font-weight:600}.fc-d small{font-size:9.5px;color:var(--ink-3);font-variant-numeric:tabular-nums;line-height:1.1}
+.fc-d.has{color:var(--ink)}.fc-d.has b{font-weight:700}.fc-d.sun b{color:#D93D3D}.fc-d:hover:not(.e):not(.sel):not(.edge){background:var(--surface-2)}
+.fc-d.today b{text-decoration:underline;text-underline-offset:3px}
+.fc-d.sel{background:var(--accent-soft);border-radius:0}.fc-d.edge{background:var(--accent);border-radius:8px}.fc-d.edge b,.fc-d.edge small{color:#fff}
+.fc-tip{font-size:11px;color:var(--ink-3);margin:6px 2px 0}
+.fd-kc{display:inline-flex;gap:8px;align-items:center;font:inherit;font-size:12.5px;padding:4px 10px;border-radius:99px;background:var(--surface-2);border:1px solid transparent;cursor:pointer;color:var(--ink)}
+.fd-kc i{font-style:normal;color:var(--ink-2)}.fd-kc small{font-size:11px;color:var(--ink-3);font-weight:600}.fd-kc b{font-variant-numeric:tabular-nums}.fd-kc.on{border-color:var(--accent);background:var(--accent-soft)}
+.stk.fd{min-width:1290px}.stk.fd .fd-catc{width:118px}.stk.fd select.fd-cat{min-width:0;padding:0 4px;cursor:pointer;-webkit-appearance:none;appearance:none;font-weight:600;color:var(--ink-2)}
+.fd-add-row{grid-template-columns:150px 130px minmax(0,2fr) minmax(0,3fr) 130px 140px}
+@media (max-width:900px){.fd-fwrap{grid-template-columns:1fr}.fd-fwrap .fd-f{border-left:0;border-top:1px solid var(--line)}}
 </style>
 
 <section class="auth" id="auth" hidden>
@@ -2114,34 +2131,54 @@ function fundRows(){return S.funds.filter(r=>!String(r.id).startsWith("_")).sort
 function fundAccountsList(){const m=fundMeta();return (m&&Array.isArray(m.accounts))?m.accounts:FUND_ACCOUNTS}
 function fundOpening(){return fundAccountsList().reduce((n,a)=>n+toNum(a.bal),0)}
 function fundLedger(){let b=fundOpening();return fundRows().map(r=>{b+=toNum(r.inAmt)-toNum(r.outAmt);return {r,bal:b}})}
+const FUND_CATS=["카페","식당","샘플","비품","택배","교통·주차","광고","사입","정산","이자·캐시백","교육","IT·도메인","경비","기타"];
+function fundGuess(r){const t=`${r.desc||""} ${r.party||""}`;if(r.party==="이자"||/캐시백|통장이자/.test(t))return "이자·캐시백";if(/카페|커피/.test(r.desc||""))return "카페";if(/식사|식당/.test(t))return "식당";if(/샘플/.test(t))return "샘플";if(/택배/.test(t))return "택배";
+  if(/주차|택시|기름|주유|교통|톨게이트/.test(t))return "교통·주차";if(/광고/.test(t))return "광고";if(/사입/.test(t))return "사입";if(/정산/.test(t))return "정산";if(/강의|교육/.test(t))return "교육";if(/도메인|서버|호스팅/.test(t))return "IT·도메인";if(/비품/.test(t))return "비품";if(/경비/.test(t))return "경비";return "기타"}
+const fundCat=r=>r.cat||fundGuess(r);
+function fundCatList(){const m=fundMeta();return [...new Set([...FUND_CATS,...((m&&m.cats)||[]),...fundRows().map(r=>r.cat).filter(Boolean)])]}
+function fundNewCat(cb){openDialog({title:"새 분류",body:`<label class="field"><span>분류 이름</span><input id="fc-name" maxlength="20" placeholder="예: 촬영" required></label><div class="dlg-actions"><span class="spacer"></span><button type="button" class="btn" data-close>취소</button><button class="btn primary" type="submit">추가</button></div>`,
+  onMount(f){setTimeout(()=>$("#fc-name",f).focus(),50)},async onSubmit(f){const n=$("#fc-name",f).value.trim();if(!n)return false;const m=fundMeta()||{id:"_meta",createdAt:Date.now()};if(!fundCatList().includes(n))await put("funds",{...m,cats:[...((m.cats)||[]),n],updatedAt:Date.now()});cb(n)}})}
 const fundKind=d=>String(d||"").replace(/\s*\(.*$/,"").replace(/_.*$/,"").trim()||"기타";
-const fundF=()=>S.fdf||(S.fdf={month:"",q:"",type:"",rc:""});
-const fundDraft=()=>S.fdDraft||(S.fdDraft={date:"",party:"",desc:"",type:"out",amt:"",rc:true,cb:(()=>{try{return localStorage.getItem("kitsbase:fd-cb")!=="0"}catch(_){return true}})(),memo:""});
+const fundF=()=>S.fdf||(S.fdf={month:"",from:"",to:"",q:"",type:"",rc:"",cat:""});
+const fundDraft=()=>S.fdDraft||(S.fdDraft={date:"",cat:"",party:"",desc:"",type:"out",amt:"",rc:true,cb:(()=>{try{return localStorage.getItem("kitsbase:fd-cb")!=="0"}catch(_){return true}})(),memo:""});
 function fundNum(v){return toNum(v)?won(v):""}
 function renderFund(){const me=myMember(),ro=me?"":"disabled",led=fundLedger(),f=fundF(),d=fundDraft();
   const months=[...new Set(led.map(x=>(x.r.date||"").slice(0,7)).filter(Boolean))].sort();if(f.month&&!months.includes(f.month))f.month="";
-  const q=f.q.trim().toLowerCase(),active=!!(f.q.trim()||f.type||f.rc);
-  const list=led.filter(({r})=>(!f.month||(r.date||"").startsWith(f.month))&&(!q||[r.party,r.desc,r.memo].some(v=>String(v||"").toLowerCase().includes(q)))&&(!f.type||toNum(r[f.type==="in"?"inAmt":f.type==="out"?"outAmt":"other"]))&&(!f.rc||(f.rc==="o"?!!r.receipt:!r.receipt)));
+  const q=f.q.trim().toLowerCase(),active=!!(f.q.trim()||f.type||f.rc||f.cat||f.from||f.to);
+  const P0=f.from||f.to?(f.from||"0000-00-00"):f.month?f.month+"-01":"",P1=f.from||f.to?(f.to||"9999-12-31"):f.month?f.month+"-31":"";
+  const inP=r=>!P0||((r.date||"")>=P0&&(r.date||"")<=P1);
+  const list=led.filter(({r})=>inP(r)&&(!f.cat||fundCat(r)===f.cat)&&(!q||[r.party,r.desc,r.memo].some(v=>String(v||"").toLowerCase().includes(q)))&&(!f.type||toNum(r[f.type==="in"?"inAmt":f.type==="out"?"outAmt":"other"]))&&(!f.rc||(f.rc==="o"?!!r.receipt:!r.receipt)));
   const sum=k=>list.reduce((n,x)=>n+toNum(x.r[k]),0),sIn=sum("inAmt"),sOut=sum("outAmt"),sOther=sum("other");
   let pStart=fundOpening(),pEnd=led.length?led[led.length-1].bal:pStart;
-  if(f.month){const inM=led.filter(x=>(x.r.date||"").startsWith(f.month));if(inM.length){const i=led.indexOf(inM[0]);pStart=i?led[i-1].bal:fundOpening();pEnd=inM[inM.length-1].bal}}
+  if(P0){pStart=fundOpening();pEnd=fundOpening();led.forEach(x=>{const dd=x.r.date||"";if(dd<P0)pStart=x.bal;if(dd<=P1)pEnd=x.bal})}
+  const md=d=>{const [,m,dd]=d.split("-");return `${+m}월 ${+dd}일`},pLabel=f.from||f.to?(f.from===f.to?md(f.from):`${f.from?md(f.from):"처음"} ~ ${f.to?md(f.to):"오늘"}`):f.month?((k=>{const [y,m]=k.split("-");return `${y}년 ${+m}월`})(f.month)):"";
+  const day=new Map();led.forEach(({r})=>{const k=r.date||"";if(!k)return;const v=day.get(k)||{i:0,o:0,n:0};v.i+=toNum(r.inAmt);v.o+=toNum(r.outAmt);v.n++;day.set(k,v)});
+  const calM=S.fdCal||(f.from||(f.month?f.month+"-01":"")||(led.length?led[led.length-1].r.date:"")||todayISO()).slice(0,7);
+  S.fdCalShown=calM;const cal=(()=>{const [y,m]=calM.split("-").map(Number),first=new Date(y,m-1,1).getDay(),dim=new Date(y,m,0).getDate(),td=todayISO();let c="";
+    for(let i=0;i<first;i++)c+=`<span class="fc-d e"></span>`;
+    for(let dd=1;dd<=dim;dd++){const k=`${calM}-${String(dd).padStart(2,"0")}`,v=day.get(k),sel=(f.from||f.to)&&k>=(f.from||"0")&&k<=(f.to||"9"),edge=k===f.from||k===f.to;
+      c+=`<button type="button" class="fc-d ${v?"has":""} ${sel?"sel":""} ${edge?"edge":""} ${k===td?"today":""} ${(first+dd-1)%7===0?"sun":""}" data-fd-day="${k}" title="${v?`${v.n}건 · 지급 ${won(v.o)}원${v.i?` · 수금 ${won(v.i)}원`:""}`:""}"><b>${dd}</b>${v&&v.o?`<small>${v.o>=10000?Math.round(v.o/1000).toLocaleString("ko-KR")+"천":won(v.o)}</small>`:v&&v.i?`<small class="pos">+</small>`:""}</button>`}
+    return `<div class="fd-cal"><div class="fc-h"><button type="button" class="icon-btn sm" data-fd-cal="-1" aria-label="이전 달">‹</button><b>${y}년 ${m}월</b><button type="button" class="icon-btn sm" data-fd-cal="1" aria-label="다음 달">›</button></div>
+      <div class="fc-w">${["일","월","화","수","목","금","토"].map(w=>`<span>${w}</span>`).join("")}</div><div class="fc-g">${c}</div><p class="fc-tip">날짜를 누르면 그날만, 다른 날을 한 번 더 누르면 그 사이 기간을 봅니다.</p></div>`})();
   const mon=new Map();led.forEach(x=>{const k=(x.r.date||"").slice(0,7);const m=mon.get(k)||{i:0,o:0,end:0};m.i+=toNum(x.r.inAmt);m.o+=toNum(x.r.outAmt);m.end=x.bal;mon.set(k,m)});
-  const kinds=new Map();list.forEach(({r})=>{if(toNum(r.outAmt)){const k=fundKind(r.desc);const v=kinds.get(k)||{a:0,n:0};v.a+=toNum(r.outAmt);v.n++;kinds.set(k,v)}});
+  const kinds=new Map();list.forEach(({r})=>{if(toNum(r.outAmt)){const k=fundCat(r);const v=kinds.get(k)||{a:0,n:0};v.a+=toNum(r.outAmt);v.n++;kinds.set(k,v)}});
   const parties=[...new Set(led.map(x=>x.r.party).filter(Boolean))],descs=[...new Set(led.map(x=>x.r.desc).filter(Boolean))];
   const opt=(v,l,c)=>`<option value="${esc(v)}" ${v===c?"selected":""}>${esc(l)}</option>`;
   const ml=k=>{const [y,m]=k.split("-");return `${y}년 ${+m}월`};
+  const cats=fundCatList(),catSel=(r)=>`<select class="stk-in fd-cat" data-fd="${esc(r.id)}" data-f="cat" aria-label="분류" ${ro}>${cats.map(c=>opt(c,c,fundCat(r))).join("")}<option value="__new">+ 새 분류…</option></select>`;
   const inp=(r,fl,cls="",ph="")=>{const num=["other","inAmt","outAmt"].includes(fl);return `<input class="stk-in ${num?"num":""} ${cls}" data-fd="${esc(r.id)}" data-f="${fl}" value="${esc(num?fundNum(r[fl]):(r[fl]??""))}" placeholder="${esc(ph)}" ${num?'inputmode="numeric"':""} aria-label="${fl}" ${ro}>`};
   const rows=S.fdAsc?list:[...list].reverse();let body="",lastM="";
-  rows.forEach(({r,bal})=>{const k=(r.date||"").slice(0,7);if(k!==lastM){lastM=k;const m=mon.get(k);if(m)body+=`<tr class="fd-mon"><td colspan="11"><b>${k?ml(k):"날짜 없음"}</b><span>수금 <em class="pos">+${won(m.i)}</em> · 지급 <em class="neg">−${won(m.o)}</em> · 월말 잔액 <em>${won(m.end)}원</em></span></td></tr>`}
-    body+=`<tr data-fd-row="${esc(r.id)}"><td class="fd-date"><input type="date" class="stk-in" data-fd="${esc(r.id)}" data-f="date" value="${esc(r.date||"")}" aria-label="일자" ${ro}></td><td class="fd-party">${inp(r,"party","","거래처")}</td><td class="fd-desc">${inp(r,"desc","","내역")}</td>
+  rows.forEach(({r,bal})=>{const k=(r.date||"").slice(0,7);if(k!==lastM){lastM=k;const m=mon.get(k);if(m)body+=`<tr class="fd-mon"><td colspan="12"><b>${k?ml(k):"날짜 없음"}</b><span>수금 <em class="pos">${won(m.i)}</em> · 지급 <em class="neg">${won(m.o)}</em> · 월말 잔액 <em>${won(m.end)}원</em></span></td></tr>`}
+    body+=`<tr data-fd-row="${esc(r.id)}"><td class="fd-date"><input type="date" class="stk-in" data-fd="${esc(r.id)}" data-f="date" value="${esc(r.date||"")}" aria-label="일자" ${ro}></td><td class="fd-catc">${catSel(r)}</td><td class="fd-party">${inp(r,"party","","이름")}</td><td class="fd-desc">${inp(r,"desc","","내역")}</td>
       <td class="c"><button type="button" class="fd-rc ${r.receipt?"on":""}" data-fd-rc="${esc(r.id)}" title="영수증 / 계산서" ${ro}>${r.receipt?"O":"–"}</button></td>
       <td class="n fd-oth">${inp(r,"other")}</td><td class="n fd-inc">${inp(r,"inAmt")}</td><td class="n fd-out">${inp(r,"outAmt")}</td><td class="n fd-bal ${bal<0?"neg":""}">${won(bal)}</td>
       <td class="fd-memo">${inp(r,"memo","","메모")}</td><td class="muted fd-by">${esc(r.by||"")}</td><td class="act">${me?`<button class="stk-del" data-fd-del="${esc(r.id)}" aria-label="내역 삭제">${icon("trash",13)}</button>`:""}</td></tr>`});
   return `${loadingNote()}<div class="sec-head"><div><h2>자금현황</h2><p>아래에서 내역을 추가하고, 표의 칸을 눌러 바로 고칠 수 있습니다. 잔액은 날짜 순서대로 자동 계산됩니다.</p></div><div class="tools"><button class="btn sm" data-fd-import ${ro}>${icon("plus",13)} 엑셀 가져오기</button><button class="btn sm" data-fd-accounts ${ro}>${icon("wallet",13)} 계좌 · 시작 잔액</button><button class="btn sm" data-fd-csv>${icon("copy",13)} 엑셀(CSV) 내보내기</button></div></div>
-  <div class="stk-sum panel fd-sum"><div><span>${f.month?ml(f.month)+" 시작 잔액":"시작 잔액"}</span><b>${won(pStart)}원</b></div><div class="s"><span>수금 합계</span><b class="pos">+${won(sIn)}원</b></div><div><span>지급 합계</span><b class="neg">−${won(sOut)}원</b></div><div><span>타 계좌 거래 <small>(잔액 제외)</small></span><b>${won(sOther)}원</b></div><div class="s"><span>${f.month?ml(f.month)+" 말 잔액":"현재 잔액"}</span><b>${won(pEnd)}원</b></div></div>
-  <form class="panel fd-add" id="fd-add" autocomplete="off"><div class="fd-add-h"><b>내역 추가</b><span class="muted">거래처를 고르면 지난번 내역이 채워집니다.</span></div>
+  <div class="stk-sum panel fd-sum"><div><span>${pLabel?pLabel+" 시작 잔액":"시작 잔액"}</span><b>${won(pStart)}원</b></div><div class="s"><span>수금 합계</span><b class="pos">${won(sIn)}원</b></div><div><span>지급 합계</span><b class="neg">${won(sOut)}원</b></div><div><span>타 계좌 거래 <small>(잔액 제외)</small></span><b>${won(sOther)}원</b></div><div class="s"><span>${pLabel?pLabel+" 끝 잔액":"현재 잔액"}</span><b>${won(pEnd)}원</b></div></div>
+  <form class="panel fd-add" id="fd-add" autocomplete="off"><div class="fd-add-h"><b>내역 추가</b><span class="muted">이름을 고르면 지난번 내역과 분류가 채워집니다.</span></div>
     <div class="fd-add-row"><label><span>일자</span><input type="date" class="fd-in" name="date" value="${esc(d.date||todayISO())}" ${ro}></label>
-      <label class="w2"><span>거래처</span><input class="fd-in" name="party" list="fd-parties" value="${esc(d.party)}" placeholder="예: 거래처 이름" ${ro}></label>
+      <label><span>분류</span><select class="fd-in" name="cat" ${ro}><option value="">자동 분류</option>${cats.map(c=>opt(c,c,d.cat)).join("")}<option value="__new">+ 새 분류…</option></select></label>
+      <label class="w2"><span>이름</span><input class="fd-in" name="party" list="fd-parties" value="${esc(d.party)}" placeholder="예: 커피둘세, 우체국" ${ro}></label>
       <label class="w3"><span>내역</span><input class="fd-in" name="desc" list="fd-descs" value="${esc(d.desc)}" placeholder="예: 택배발송, 점심식사" ${ro}></label>
       <label><span>구분</span><select class="fd-in" name="type" ${ro}>${Object.entries(FUND_TYPES).map(([k,l])=>opt(k,l,d.type)).join("")}</select></label>
       <label><span>금액</span><input class="fd-in num" name="amt" inputmode="numeric" value="${esc(d.amt)}" placeholder="0" ${ro}></label></div>
@@ -2149,14 +2186,15 @@ function renderFund(){const me=myMember(),ro=me?"":"disabled",led=fundLedger(),f
       <label class="inline-check ${d.type==="out"?"":"dim"}"><input type="checkbox" class="fd-in" name="cb" ${d.cb?"checked":""} ${d.type==="out"?"":"disabled"} ${ro}> 카드캐시백 0.3% 같이 기록 <small class="muted" id="fd-cbv">${d.type==="out"&&toNum(d.amt)?`(+${won(Math.floor(toNum(d.amt)*0.003))}원)`:""}</small></label>
       <input class="fd-in fd-memo-in" name="memo" value="${esc(d.memo)}" placeholder="메모 (선택)" ${ro}><span class="spacer"></span><button class="btn primary" type="submit" ${ro}>${icon("plus",14)} 추가</button></div>
     <datalist id="fd-parties">${parties.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><datalist id="fd-descs">${descs.map(x=>`<option value="${esc(x)}">`).join("")}</datalist></form>
-  <div class="panel sf fd-f"><div class="sf-row"><div class="chips sf-per"><button type="button" class="chip ${f.month?"":"active"}" data-fd-month="">전체</button>${months.map(m=>`<button type="button" class="chip ${f.month===m?"active":""}" data-fd-month="${m}">${ml(m)}</button>`).join("")}</div>
-      <span class="spacer"></span><div class="seg" data-seg-key="fdsort" role="group" aria-label="정렬"><button class="${S.fdAsc?"":"active"}" data-fd-sort="desc">최신순</button><button class="${S.fdAsc?"active":""}" data-fd-sort="asc">엑셀 순서</button></div></div>
-    <div class="sf-row"><select class="sf-in" data-fdf="type" aria-label="구분">${opt("","구분 전체",f.type)}${opt("in","수금만",f.type)}${opt("out","지급만",f.type)}${opt("other","타 계좌 거래만",f.type)}</select>
+  <div class="panel fd-fwrap">${cal}<div class="sf fd-f"><div class="sf-row"><div class="chips sf-per"><button type="button" class="chip ${f.month||f.from||f.to?"":"active"}" data-fd-month="">전체</button>${months.map(m=>`<button type="button" class="chip ${f.month===m?"active":""}" data-fd-month="${m}">${ml(m)}</button>`).join("")}</div>
+      <span class="spacer"></span><div class="seg" data-seg-key="fdsort" role="group" aria-label="정렬"><button class="${S.fdAsc?"":"active"}" data-fd-sort="desc">최신순</button><button class="${S.fdAsc?"active":""}" data-fd-sort="asc">오래된 순</button></div></div>
+    <div class="sf-row"><label class="sf-date"><input type="date" class="sf-in" data-fdf="from" value="${esc(f.from)}" aria-label="시작일"><span>~</span><input type="date" class="sf-in" data-fdf="to" value="${esc(f.to)}" aria-label="종료일"></label>${f.from||f.to?`<button type="button" class="btn sm ghost" data-fd-month="">기간 해제</button>`:""}</div>
+    <div class="sf-row"><select class="sf-in" data-fdf="cat" aria-label="분류">${opt("","분류 전체",f.cat)}${cats.map(c=>opt(c,c,f.cat)).join("")}</select><select class="sf-in" data-fdf="type" aria-label="구분">${opt("","구분 전체",f.type)}${opt("in","수금만",f.type)}${opt("out","지급만",f.type)}${opt("other","타 계좌 거래만",f.type)}</select>
       <select class="sf-in" data-fdf="rc" aria-label="영수증">${opt("","영수증 전체",f.rc)}${opt("o","영수증 O",f.rc)}${opt("x","영수증 없음",f.rc)}</select>
-      <input class="sf-in sf-q" id="fd-q" data-fdf="q" value="${esc(f.q)}" placeholder="거래처 · 내역 · 메모 검색" aria-label="자금 내역 검색">${active?`<button type="button" class="btn sm ghost" data-fd-reset>필터 초기화</button>`:""}</div>
-    ${kinds.size?`<div class="sf-ch"><em class="sf-ch-h">내역별 지급</em>${[...kinds].sort((a,b)=>b[1].a-a[1].a).slice(0,10).map(([k,v])=>`<span><i>${esc(k)} <small>${v.n}건</small></i><b>−${won(v.a)}원</b></span>`).join("")}</div>`:""}</div>
-  ${list.length?`<div class="panel stk-wrap"><table class="stk fd"><thead><tr><th>일자</th><th>거래처</th><th>내역</th><th class="c">영수증<small>계산서</small></th><th class="n">타 계좌 거래</th><th class="n">수금</th><th class="n">지급</th><th class="n">잔액</th><th>메모</th><th>기록</th><th></th></tr></thead><tbody>${body}</tbody>
-    <tfoot><tr><td colspan="4">합계 · ${list.length}건</td><td class="n">${won(sOther)}</td><td class="n pos">${won(sIn)}</td><td class="n neg">${won(sOut)}</td><td class="n">${won(pEnd)}</td><td colspan="3"></td></tr></tfoot></table></div>`
+      <input class="sf-in sf-q" id="fd-q" data-fdf="q" value="${esc(f.q)}" placeholder="이름 · 내역 · 메모 검색" aria-label="자금 내역 검색">${active?`<button type="button" class="btn sm ghost" data-fd-reset>필터 초기화</button>`:""}</div>
+    ${kinds.size?`<div class="sf-ch"><em class="sf-ch-h">분류별 지급</em>${[...kinds].sort((a,b)=>b[1].a-a[1].a).map(([k,v])=>`<button type="button" class="fd-kc ${f.cat===k?"on":""}" data-fd-catf="${esc(k)}"><i>${esc(k)} <small>${v.n}건</small></i><b>${won(v.a)}원</b></button>`).join("")}</div>`:""}</div></div>
+  ${list.length?`<div class="panel stk-wrap"><table class="stk fd"><thead><tr><th>일자</th><th>분류</th><th>이름</th><th>내역</th><th class="c">영수증<small>계산서</small></th><th class="n">타 계좌 거래</th><th class="n">수금</th><th class="n">지급</th><th class="n">잔액</th><th>메모</th><th>기록</th><th></th></tr></thead><tbody>${body}</tbody>
+    <tfoot><tr><td colspan="5">합계 · ${list.length}건</td><td class="n">${won(sOther)}</td><td class="n pos">${won(sIn)}</td><td class="n neg">${won(sOut)}</td><td class="n">${won(pEnd)}</td><td colspan="3"></td></tr></tfoot></table></div>`
   :`<div class="panel"><div class="empty-block"><strong>${led.length?"조건에 맞는 내역이 없습니다":S.loaded?"아직 자금 내역이 없습니다":"불러오는 중…"}</strong>${!led.length&&S.loaded?`<span>자금운영현황 엑셀(.xlsx)을 가져오면 장부가 그대로 들어옵니다.</span><button class="btn sm primary" data-fd-import ${ro}>${icon("plus",13)} 엑셀 가져오기</button>`:""}${active?`<button class="btn sm" data-fd-reset>필터 초기화</button>`:""}</div></div>`}`}
 /* xlsx 읽기: 압축 해제(DecompressionStream) + XML 파싱, 외부 라이브러리 없음 */
 async function xlsxSheets(buf){const u8=new Uint8Array(buf),dv=new DataView(buf);let e=u8.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error("xlsx 파일이 아닙니다.");
@@ -2173,10 +2211,10 @@ async function xlsxSheets(buf){const u8=new Uint8Array(buf),dv=new DataView(buf)
       let val=null;if(ty==="s"&&v)val=ss[+v.textContent];else if(ty==="inlineStr"&&is)val=is.textContent;else if(ty==="str"&&v)val=v.textContent;else if(ty==="b"&&v)val=v.textContent==="1";else if(v)val=+v.textContent;if(val!==null&&val!=="")cells[ref]=val}
     out.push({name:sh.getAttribute("name"),cells})}return out}
 function fundParseSheet(cells){const col=L=>L.charCodeAt(0)-64,rowsN=Object.keys(cells).map(k=>+k.replace(/^[A-Z]+/,"")),max=Math.max(0,...rowsN);
-  let hr=0,H={};for(let r=1;r<=Math.min(max,30)&&!hr;r++){const row={};for(const k in cells){const m=k.match(/^([A-Z]+)(\d+)$/);if(+m[2]===r&&typeof cells[k]==="string")row[cells[k].replace(/\s+/g,"")]=m[1]}if(row["거래처"]&&(row["수금"]||row["지급"])){hr=r;H=row}}
+  let hr=0,H={};for(let r=1;r<=Math.min(max,30)&&!hr;r++){const row={};for(const k in cells){const m=k.match(/^([A-Z]+)(\d+)$/);if(+m[2]===r&&typeof cells[k]==="string")row[cells[k].replace(/\s+/g,"")]=m[1]}if((row["거래처"]||row["이름"])&&(row["수금"]||row["지급"])){hr=r;H=row}}
   if(!hr)throw new Error("‘거래처 · 수금 · 지급’ 머리줄을 찾지 못했습니다.");
   const find=(...names)=>{for(const n of names){const k=Object.keys(H).find(h=>h.startsWith(n));if(k)return H[k]}return null};
-  const C={date:find("일자"),party:find("거래처"),desc:find("내역"),rc:find("영수"),other:find("타계좌"),in:find("수금"),out:find("지급"),bal:find("잔액"),first:Object.values(H).sort()[0]};
+  const C={date:find("일자"),party:find("거래처","이름"),cat:find("분류","카테고리"),desc:find("내역"),rc:find("영수"),other:find("타계좌"),in:find("수금"),out:find("지급"),bal:find("잔액"),first:Object.values(H).sort()[0]};
   const g=(c,r)=>c?cells[c+r]:undefined,dt=v=>typeof v==="number"?new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10):typeof v==="string"&&/^\d{4}[-.\/]\d{1,2}[-.\/]\d{1,2}/.test(v)?v.replace(/[.\/]/g,"-").replace(/-(\d)(?=-|$)/g,"-0$1").slice(0,10):"";
   const num=v=>typeof v==="number"?Math.round(v):toNum(v);
   const entries=[],accounts=[];let date="";
@@ -2184,7 +2222,7 @@ function fundParseSheet(cells){const col=L=>L.charCodeAt(0)-64,rowsN=Object.keys
     const d=dt(g(C.date,r));if(d)date=d;const party=String(g(C.party,r)??"").trim(),desc=String(g(C.desc,r)??"").trim();if(!party&&!desc)continue;
     const inA=num(g(C.in,r)),outA=num(g(C.out,r)),oth=num(g(C.other,r));
     if(/^잔액/.test(desc)&&!inA&&!outA&&!oth){const m=desc.match(/\((?:계좌번호\s*:\s*)?([^)]*)\)/),note=[m?m[1].trim():"",String(g("K",r)||"").replace(/^※\s*/,"").trim()].filter(Boolean).join(" · ");accounts.push({name:party,note,bal:num(g(C.bal,r))});continue}
-    entries.push({date,party,desc,receipt:String(g(C.rc,r)||"").trim().toUpperCase()==="O",other:oth,inAmt:inA,outAmt:outA})}
+    entries.push({date,cat:String(g(C.cat,r)??"").trim(),party,desc,receipt:String(g(C.rc,r)||"").trim().toUpperCase()==="O",other:oth,inAmt:inA,outAmt:outA})}
   if(entries.length&&!entries[0].date)entries.forEach(x=>{if(!x.date)x.date=date});
   return {entries,accounts}}
 function fundImportPick(){if(!myMember()){toast("로그인 후 사용할 수 있습니다.");return}const inp=document.createElement("input");inp.type="file";inp.accept=".xlsx";
@@ -2193,7 +2231,7 @@ function fundImportPick(){if(!myMember()){toast("로그인 후 사용할 수 있
       if(!res)throw err||new Error("가져올 내역이 없습니다.");fundImportConfirm(res,file.name)}catch(e){toast("엑셀을 읽지 못했습니다: "+e.message)}});inp.click()}
 function fundImportConfirm(res,fname){const open=res.accounts.reduce((n,a)=>n+toNum(a.bal),0),sIn=res.entries.reduce((n,x)=>n+x.inAmt,0),sOut=res.entries.reduce((n,x)=>n+x.outAmt,0),have=fundRows().length,ds=res.entries.map(x=>x.date).filter(Boolean).sort();
   openDialog({title:"엑셀 가져오기",desc:`${fname} · 시트 ‘${res.sheet}’`,
-    body:`<div class="stk-sum panel fd-sum fd-imp"><div><span>내역</span><b>${won(res.entries.length)}건</b></div><div><span>기간</span><b class="sm">${esc(ds[0]||"")} ~ ${esc(ds[ds.length-1]||"")}</b></div><div><span>수금</span><b class="pos">+${won(sIn)}</b></div><div><span>지급</span><b class="neg">−${won(sOut)}</b></div><div class="s"><span>마지막 잔액</span><b>${won(open+sIn-sOut)}원</b></div></div>
+    body:`<div class="stk-sum panel fd-sum fd-imp"><div><span>내역</span><b>${won(res.entries.length)}건</b></div><div><span>기간</span><b class="sm">${esc(ds[0]||"")} ~ ${esc(ds[ds.length-1]||"")}</b></div><div><span>수금</span><b class="pos">${won(sIn)}</b></div><div><span>지급</span><b class="neg">${won(sOut)}</b></div><div class="s"><span>마지막 잔액</span><b>${won(open+sIn-sOut)}원</b></div></div>
       ${res.accounts.length?`<p class="muted fd-imp-acc">계좌 ${res.accounts.map(a=>`${esc(a.name)} (시작 잔액 ${won(a.bal)}원)`).join(", ")}</p>`:""}
       ${have?`<label class="field"><span class="inline-check"><input type="checkbox" id="fi-replace" checked> 지금 있는 내역 ${have}건을 지우고 엑셀 내용으로 바꾸기</span></label>`:""}
       <div class="dlg-actions"><span class="spacer"></span><button type="button" class="btn" data-close>취소</button><button class="btn primary" type="submit">가져오기</button></div>`,
@@ -2205,15 +2243,17 @@ function fundImportConfirm(res,fname){const open=res.accounts.reduce((n,a)=>n+to
       if(res.accounts.length&&(replace||!have||!fundAccountsList().length)){const m=fundMeta()||{id:"_meta",createdAt:now};await put("funds",{...m,accounts:res.accounts,source:fname,updatedAt:now})}
       toast(`엑셀 내역 ${docs.length}건을 가져왔습니다`)}})}
 function fundFocusAdd(){const n=$('#fd-add [name="party"]');if(!n)return;n.scrollIntoView({block:"center",behavior:RM?"auto":"smooth"});setTimeout(()=>n.focus(),RM?0:250)}
-function fundCommit(el){const r=S.funds.find(x=>x.id===el.dataset.fd);if(!r||!myMember())return;const fl=el.dataset.f,num=["other","inAmt","outAmt"].includes(fl),v=el.value.trim(),nv=num?toNum(v):v;
+function fundCommit(el){const r=S.funds.find(x=>x.id===el.dataset.fd);if(!r||!myMember())return;const fl=el.dataset.f;
+  if(fl==="cat"){if(el.value==="__new"){el.value=fundCat(r);fundNewCat(n=>{if(n)put("funds",{...r,cat:n,updatedAt:Date.now()})});return}if(r.cat!==el.value)put("funds",{...r,cat:el.value,updatedAt:Date.now()});return}
+  const num=["other","inAmt","outAmt"].includes(fl),v=el.value.trim(),nv=num?toNum(v):v;
   if(num)el.value=nv?won(nv):"";if((num?toNum(r[fl]):(r[fl]??""))===nv)return;put("funds",{...r,[fl]:nv,updatedAt:Date.now()})}
 async function fundAdd(){const me=myMember();if(!me){toast("로그인 후 사용할 수 있습니다.");return}const d=fundDraft(),amt=toNum(d.amt);
   if(!d.party.trim()&&!d.desc.trim()){toast("거래처나 내역을 입력하세요.");$('#fd-add [name="party"]').focus();return}if(!amt){toast("금액을 입력하세요.");$('#fd-add [name="amt"]').focus();return}
   const date=d.date||todayISO(),same=fundRows().filter(r=>r.date===date),order=(same.length?Math.max(...same.map(r=>r.order||0)):0)+10,now=Date.now();
-  const doc={id:uid("f"),date,party:d.party.trim(),desc:d.desc.trim(),receipt:!!d.rc,other:0,inAmt:0,outAmt:0,memo:d.memo.trim(),order,by:me.name,createdAt:now,updatedAt:now};doc[d.type==="in"?"inAmt":d.type==="other"?"other":"outAmt"]=amt;
+  const doc={id:uid("f"),date,cat:"",party:d.party.trim(),desc:d.desc.trim(),receipt:!!d.rc,other:0,inAmt:0,outAmt:0,memo:d.memo.trim(),order,by:me.name,createdAt:now,updatedAt:now};doc[d.type==="in"?"inAmt":d.type==="other"?"other":"outAmt"]=amt;doc.cat=d.cat&&d.cat!=="__new"?d.cat:fundGuess(doc);
   const cb=d.type==="out"&&d.cb?Math.floor(amt*0.003):0;
-  S.fdDraft={...d,date,party:"",desc:"",amt:"",memo:""};
-  await put("funds",doc);if(cb)await put("funds",{id:uid("f"),date,party:"이자",desc:"카드캐시백",receipt:false,other:0,inAmt:cb,outAmt:0,memo:"",order:order+5,by:me.name,createdAt:now+1,updatedAt:now+1});
+  S.fdDraft={...d,date,cat:"",party:"",desc:"",amt:"",memo:""};
+  await put("funds",doc);if(cb)await put("funds",{id:uid("f"),date,cat:"이자·캐시백",party:"이자",desc:"카드캐시백",receipt:false,other:0,inAmt:cb,outAmt:0,memo:"",order:order+5,by:me.name,createdAt:now+1,updatedAt:now+1});
   toast(`${FUND_TYPES[d.type]} ${won(amt)}원을 기록했습니다${cb?` · 캐시백 +${won(cb)}원`:""}`);render();const n=$('#fd-add [name="party"]');if(n)n.focus({preventScroll:true})}
 async function fundDelete(id){const r=S.funds.find(x=>x.id===id);if(!r||!myMember())return;if(!(await askConfirm(`${r.date||""} ${r.party||""} · ${r.desc||""} 내역을 삭제할까요?`)))return;await remove("funds",id);toast("내역을 삭제했습니다")}
 function fundAccounts(){const accs=fundAccountsList();const row=(a={})=>`<div class="fa-row"><input data-fa="name" value="${esc(a.name||"")}" placeholder="계좌 이름" maxlength="30"><input data-fa="note" value="${esc(a.note||"")}" placeholder="계좌번호 · 메모" maxlength="60"><span class="cf-in"><input data-fa="bal" inputmode="numeric" value="${toNum(a.bal)?won(a.bal):""}" placeholder="0"><em>원</em></span><button type="button" class="stk-del" data-fa-del aria-label="계좌 삭제">${icon("trash",13)}</button></div>`;
@@ -2224,18 +2264,18 @@ function fundAccounts(){const accs=fundAccountsList();const row=(a={})=>`<div cl
     async onSubmit(f){const accounts=$$(".fa-row",f).map(r=>({name:$('[data-fa="name"]',r).value.trim(),note:$('[data-fa="note"]',r).value.trim(),bal:toNum($('[data-fa="bal"]',r).value)})).filter(a=>a.name||a.bal);
       const m=fundMeta()||{id:"_meta",seeded:true,createdAt:Date.now()};await put("funds",{...m,accounts,updatedAt:Date.now()});toast("계좌 · 시작 잔액을 저장했습니다")}})}
 function fundCsv(){const q=v=>{const t=String(v??"");return /[",\n]/.test(t)?`"${t.replace(/"/g,'""')}"`:t};
-  const lines=[["일자","거래처","내역","영수증 / 계산서","타 계좌 거래","수금","지급","잔액","메모","기록"].join(",")];
-  fundAccountsList().forEach(a=>lines.push(["",a.name,`잔액 (${a.note||""})`,"-","","","",toNum(a.bal),"",""].map(q).join(",")));
-  fundLedger().forEach(({r,bal})=>lines.push([r.date,r.party,r.desc,r.receipt?"O":"-",toNum(r.other)||"",toNum(r.inAmt)||"",toNum(r.outAmt)||"",bal,r.memo,r.by].map(q).join(",")));
+  const lines=[["일자","분류","이름","내역","영수증 / 계산서","타 계좌 거래","수금","지급","잔액","메모","기록"].join(",")];
+  fundAccountsList().forEach(a=>lines.push(["","",a.name,`잔액 (${a.note||""})`,"-","","","",toNum(a.bal),"",""].map(q).join(",")));
+  fundLedger().forEach(({r,bal})=>lines.push([r.date,fundCat(r),r.party,r.desc,r.receipt?"O":"-",toNum(r.other)||"",toNum(r.inAmt)||"",toNum(r.outAmt)||"",bal,r.memo,r.by].map(q).join(",")));
   const blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`자금현황_${todayISO()}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 document.addEventListener("submit",e=>{if(e.target.id!=="fd-add")return;e.preventDefault();fundAdd()});
-document.addEventListener("input",e=>{const t=e.target;if(t.closest&&t.closest("#fd-add")&&t.name){const d=fundDraft();d[t.name]=t.type==="checkbox"?t.checked:t.value;
+document.addEventListener("input",e=>{const t=e.target;if(t.closest&&t.closest("#fd-add")&&t.name){const d=fundDraft();if(t.name==="cat"&&t.value==="__new"){t.value=d.cat||"";fundNewCat(n=>{if(n){d.cat=n;render()}});return}d[t.name]=t.type==="checkbox"?t.checked:t.value;
     if(t.name==="cb"){try{localStorage.setItem("kitsbase:fd-cb",t.checked?"1":"0")}catch(_){}}
     if(t.name==="type"||t.name==="amt"){const cb=$('#fd-add [name="cb"]'),v=$("#fd-cbv");if(cb){cb.disabled=d.type!=="out";cb.closest("label").classList.toggle("dim",d.type!=="out")}if(v)v.textContent=d.type==="out"&&toNum(d.amt)?`(+${won(Math.floor(toNum(d.amt)*0.003))}원)`:""}
-    if(t.name==="party"){const last=[...fundRows()].reverse().find(r=>r.party===t.value.trim());if(last){const f=$("#fd-add");if(!d.desc){d.desc=last.desc||"";$('[name="desc"]',f).value=d.desc}d.rc=!!last.receipt;$('[name="rc"]',f).checked=d.rc;
+    if(t.name==="party"){const last=[...fundRows()].reverse().find(r=>r.party===t.value.trim());if(last){const f=$("#fd-add");if(!d.desc){d.desc=last.desc||"";$('[name="desc"]',f).value=d.desc}{d.cat=fundCat(last);$('[name="cat"]',f).value=d.cat}d.rc=!!last.receipt;$('[name="rc"]',f).checked=d.rc;
       const ty=toNum(last.inAmt)?"in":toNum(last.other)?"other":"out";d.type=ty;$('[name="type"]',f).value=ty;$('[name="type"]',f).dispatchEvent(new Event("input",{bubbles:true}))}}
     return}
-  const ff=t.closest&&t.closest("[data-fdf]");if(ff){fundF()[ff.dataset.fdf]=ff.value;render()}});
+  const ff=t.closest&&t.closest("[data-fdf]");if(ff){const f=fundF();f[ff.dataset.fdf]=ff.value;if(ff.dataset.fdf==="from"||ff.dataset.fdf==="to"){f.month="";if(ff.value)S.fdCal=ff.value.slice(0,7)}render()}});
 document.addEventListener("change",e=>{const t=e.target;if(t.closest&&t.closest("#fd-add")&&t.name&&(t.type==="checkbox"||t.tagName==="SELECT"||t.type==="date")){t.dispatchEvent(new Event("input",{bubbles:true}))}});
 document.addEventListener("change",e=>{const el=e.target.closest&&e.target.closest(".stk-in");if(el){if(el.dataset.fd)fundCommit(el);else stockCommit(el)}});
 document.addEventListener("focusin",e=>{const el=e.target.closest&&e.target.closest(".stk-in.num");if(el){el.value=el.value.replace(/,/g,"");setTimeout(()=>{try{el.select()}catch(_){}},0)}});
@@ -2713,7 +2753,10 @@ document.addEventListener("click",async e=>{
   if((el=a("[data-bn-edit]"))){bnEditExisting(el.dataset.bnEdit);return}
   if(a(".bcv")&&!a(".bn")&&S.bsel){bnSelect(null);return}
   if(a("[data-kits-import]")){kitsImport();return}
-  if((el=a("[data-fd-month]"))){fundF().month=el.dataset.fdMonth;render();return}
+  if((el=a("[data-fd-month]"))){const f=fundF();f.month=el.dataset.fdMonth;f.from=f.to="";S.fdCal=f.month||null;render();return}
+  if((el=a("[data-fd-day]"))){const f=fundF(),k=el.dataset.fdDay;f.month="";if(f.from&&f.from===f.to&&k!==f.from){const [x,y]=[f.from,k].sort();f.from=x;f.to=y}else if(f.from===k&&f.to===k){f.from=f.to=""}else{f.from=f.to=k}S.fdCal=k.slice(0,7);render();return}
+  if((el=a("[data-fd-cal]"))){let [y,m]=(S.fdCal||S.fdCalShown||todayISO().slice(0,7)).split("-").map(Number);m+=+el.dataset.fdCal;if(m<1){m=12;y--}if(m>12){m=1;y++}S.fdCal=`${y}-${String(m).padStart(2,"0")}`;render();return}
+  if((el=a("[data-fd-catf]"))){const f=fundF();f.cat=f.cat===el.dataset.fdCatf?"":el.dataset.fdCatf;render();return}
   if((el=a("[data-fd-sort]"))){S.fdAsc=el.dataset.fdSort==="asc";render();return}
   if((el=a("[data-fd-rc]"))){const r=S.funds.find(x=>x.id===el.dataset.fdRc);if(r&&myMember())put("funds",{...r,receipt:!r.receipt,updatedAt:Date.now()});return}
   if((el=a("[data-fd-del]"))){fundDelete(el.dataset.fdDel);return}
