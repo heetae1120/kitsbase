@@ -1235,6 +1235,17 @@ select.cz-in{padding:0 10px;text-align:left;text-align-last:right;font-weight:60
 .stk td.kfx{min-width:196px}.kfx-in{display:flex;gap:4px;align-items:center}.kfx-in .kfxd{min-width:118px;font-size:12px;padding:0 4px}
 .kfx-r{position:relative;display:inline-flex;align-items:center}.kfx-r .kfxr{width:84px;min-width:84px;padding-right:20px;font-size:12.5px}.kfx-r em{position:absolute;right:6px;font-style:normal;font-size:11px;color:var(--ink-3);pointer-events:none}
 .kfx-src{display:block;font-size:10.5px;color:var(--ink-3);margin-top:1px}
+
+.ch-chip .ch-fee{font-size:11px;font-weight:700;color:var(--ink-3);margin-left:2px}
+.sl-pct{position:relative;display:block}.sl-pct input{width:100%;padding-right:28px!important;text-align:right}.sl-pct em{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal;font-size:12px;color:var(--ink-3);pointer-events:none}
+.cf-head,.cf-row{display:grid;grid-template-columns:minmax(0,1fr) 110px 120px;gap:8px;align-items:center}
+.cf-head{font-size:12px;font-weight:700;color:var(--ink-3);padding:0 2px 4px;border-bottom:1px solid var(--line)}
+.cf-list{display:flex;flex-direction:column;max-height:46vh;overflow:auto}
+.cf-row{padding:6px 2px;border-bottom:1px solid #F0F2F5}
+.cf-name{display:flex;align-items:center;gap:8px;font-weight:600;min-width:0}.cf-name i{width:8px;height:8px;border-radius:50%;flex:none}
+.cf-in{position:relative}.cf-in input{width:100%;height:34px;border:1px solid var(--line);border-radius:9px;padding:0 26px 0 8px;text-align:right;font:inherit;font-variant-numeric:tabular-nums;background:#fff}
+.cf-in input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(82,104,217,.16)}.cf-in em{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-style:normal;font-size:12px;color:var(--ink-3);pointer-events:none}
+.cf-add{display:flex;gap:8px;margin:10px 0 4px}.cf-add input{flex:1;height:34px;border:1px solid var(--line);border-radius:9px;padding:0 10px;font:inherit}
 </style>
 
 <section class="auth" id="auth" hidden>
@@ -1953,7 +1964,7 @@ async function kitsImport(){const src=stockRows({st:"stock"});if(!src.length){to
   const have=stockRows({st:"kstock"}),base=have.length?have[have.length-1].order||0:0,now=Date.now();
   const docs=src.map((r,i)=>({id:uid("k"),category:r.category||"",product:r.product||"",color:r.color||"",qty:r.qty??0,cost:"",price:r.price??0,salePrice:r.salePrice??"",order:base+(i+1)*10,createdAt:now,updatedAt:now}));toast(`품목 ${docs.length}개를 가져오는 중…`);for(let i=0;i<docs.length;i+=10)await Promise.all(docs.slice(i,i+10).map(d=>put("kstock",d)));
   toast(`품목 ${src.length}개를 가져왔습니다`);render()}
-function stockRows(k){return S[(k||SK()).st].filter(r=>r.id!=="_meta").slice().sort((a,b)=>(a.order||0)-(b.order||0))}
+function stockRows(k){return S[(k||SK()).st].filter(r=>!String(r.id).startsWith("_")).slice().sort((a,b)=>(a.order||0)-(b.order||0))}
 function salesOf(id){return S[SK().sl].filter(x=>x.stockId===id)}
 let stockSeeding=false;
 async function stockSeedCheck(){if(SK().kits)return;if(stockSeeding||!S.loaded||S.mode!=="db"||!myMember())return;if(S[SK().st].some(r=>r.id==="_meta"))return;
@@ -1987,7 +1998,8 @@ const isConsign=x=>x.mode==="consign";
 const saleShip=x=>!isConsign(x)&&x.shipping==="free"?toNum(x.shipFee):0;
 const saleBox=x=>isConsign(x)?0:toNum(x.boxFee);
 const saleConsign=x=>isConsign(x)?toNum(x.consignPrice)*toNum(x.qty):0;
-const saleCost=x=>saleShip(x)+saleBox(x)+saleConsign(x);
+const saleFee=x=>Math.round(saleAmt(x)*toF(x.feePct)/100)+toNum(x.feeFixed);
+const saleCost=x=>saleShip(x)+saleBox(x)+saleConsign(x)+saleFee(x);
 const saleProfit=x=>saleAmt(x)-saleCost(x);
 const MODE_LABEL={buy:"사입",consign:"위탁"};
 const SHIP_LABEL={free:"무료배송",paid:"유료배송"};
@@ -1996,8 +2008,23 @@ const CH_MORE=["#9333EA","#0D9488","#B45309","#4F46E5","#65A30D","#BE185D","#9A3
 function chColor(name){name=String(name||"").trim();if(!name)return "#9CA3AF";if(CH_FIXED[name])return CH_FIXED[name];
   const custom=[...new Set(S[SK().sl].map(x=>(x.channel||"").trim()).filter(c=>c&&!CH_FIXED[c]))].sort();const i=custom.indexOf(name);
   if(i>=0)return CH_MORE[i%CH_MORE.length];let h=0;for(const c of name)h=(h*31+c.codePointAt(0))>>>0;return CH_MORE[h%CH_MORE.length]}
+function chFees(){return (S[SK().st].find(r=>r.id==="_chfee")||{}).fees||{}}
+function chFee(ch){const f=chFees()[String(ch||"").trim()];return f&&(toF(f.pct)||toNum(f.fixed))?{pct:toF(f.pct),fixed:toNum(f.fixed)}:null}
+function openChFees(){const me=myMember();if(!me)return;const fees=chFees(),chans=[...new Set([...saleChannels(),...Object.keys(fees)])];
+  const row=c=>`<div class="cf-row" data-cf="${esc(c)}"><span class="cf-name"><i style="background:${chColor(c)}"></i>${esc(c)}</span><span class="cf-in"><input data-cf-pct inputmode="decimal" value="${fees[c]&&fees[c].pct!==""&&fees[c].pct!=null?esc(fees[c].pct):""}" placeholder="0" aria-label="${esc(c)} 수수료율"><em>%</em></span><span class="cf-in"><input data-cf-fix inputmode="numeric" value="${fees[c]&&toNum(fees[c].fixed)?esc(fees[c].fixed):""}" placeholder="0" aria-label="${esc(c)} 건당 고정 수수료"><em>원</em></span></div>`;
+  openDialog({title:"판매처 수수료 설정",desc:"판매처를 고르면 이 수수료가 판매 기록에 자동으로 들어갑니다. 기록마다 ‘수정’에서 그 건만 바꿀 수 있어요.",
+    body:`<div class="cf-head"><span>판매처</span><span>수수료율</span><span>건당 고정</span></div><div class="cf-list">${chans.map(row).join("")}</div>
+      <div class="cf-add"><input id="cf-new" maxlength="40" placeholder="판매처 추가 (예: 11번가)"><button type="button" class="btn sm" id="cf-addbtn">${icon("plus",13)} 추가</button></div>
+      <label class="field"><span class="inline-check"><input type="checkbox" id="cf-apply"> 수수료가 비어 있는 기존 판매 기록에도 적용</span></label>
+      <div class="dlg-actions"><span class="spacer"></span><button type="button" class="btn" data-close>취소</button><button class="btn primary" type="submit">저장</button></div>`,
+    onMount(f){const add=()=>{const n=$("#cf-new",f).value.trim();if(!n)return;if($(`.cf-row[data-cf="${CSS.escape(n)}"]`,f)){toast("이미 있는 판매처입니다.");return}$(".cf-list",f).insertAdjacentHTML("beforeend",row(n));$("#cf-new",f).value="";$(`.cf-row[data-cf="${CSS.escape(n)}"] [data-cf-pct]`,f).focus()};
+      $("#cf-addbtn",f).addEventListener("click",add);$("#cf-new",f).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();add()}})},
+    async onSubmit(f){const next={};$$(".cf-row",f).forEach(r=>{const pct=$("[data-cf-pct]",r).value.trim(),fix=$("[data-cf-fix]",r).value.trim();if(pct!==""||fix!=="")next[r.dataset.cf]={pct:pct===""?"":toF(pct),fixed:fix===""?"":toNum(fix)}});
+      const cur=S[SK().st].find(r=>r.id==="_chfee");await put(SK().st,{...(cur||{}),id:"_chfee",fees:next,updatedAt:Date.now()});
+      let n=0;if($("#cf-apply",f).checked){for(const x of S[SK().sl]){const c=(x.channel||"").trim(),fe=next[c];if(!fe||(x.feePct!==undefined&&x.feePct!=="")||(x.feeFixed!==undefined&&x.feeFixed!==""))continue;await put(SK().sl,{...x,feePct:fe.pct,feeFixed:fe.fixed,updatedAt:Date.now()});n++}}
+      toast(n?`수수료를 저장하고 기존 기록 ${n}건에 적용했습니다`:"판매처 수수료를 저장했습니다")}})}
 const SALE_CHANNELS=["스마트스토어","쿠팡","자사몰","오프라인 매장","행사·팝업","도매·B2B"];
-function saleChannels(){return [...new Set([...SALE_CHANNELS,...S[SK().sl].map(x=>(x.channel||"").trim()).filter(Boolean)])]}
+function saleChannels(){return [...new Set([...SALE_CHANNELS,...Object.keys(chFees()),...S[SK().sl].map(x=>(x.channel||"").trim()).filter(Boolean)])]}
 const SF=()=>S.saleF||(S.saleF={from:"",to:"",channel:"",cat:"",who:"",ship:"",mode:"",q:""});
 function salePeriod(k){const d=new Date(),iso=x=>`${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`;
   if(k==="today")return [iso(d),iso(d)];if(k==="week"){const a=new Date(d);a.setDate(d.getDate()-6);return [iso(a),iso(d)]}
@@ -2013,8 +2040,8 @@ function renderSalesLog(all,me){const f=SF(),byId=new Map(all.map(r=>[r.id,r])),
   const per=[["today","오늘"],["week","최근 7일"],["month","이번 달"],["last","지난 달"]].map(([k,l])=>{const [a,b]=salePeriod(k);return `<button type="button" class="chip ${f.from===a&&f.to===b&&a?"active":""}" data-sf-period="${k}">${l}</button>`}).join("");
   const opt=(v,l,cur)=>`<option value="${esc(v)}" ${v===cur?"selected":""}>${esc(l)}</option>`;
   const byCh=new Map();log.forEach(x=>{const k=(x.channel||"").trim()||"판매처 미입력";byCh.set(k,(byCh.get(k)||0)+toNum(x.qty)*toNum(x.price))});
-  return `<div class="sec-head stk-loghead"><div><h3>판매 기록</h3><p>${S[SK().sl].length?`전체 ${S[SK().sl].length}건 중 <b>${log.length}건</b>${active?" (필터 적용)":""}`:"아직 기록된 판매가 없습니다. 위 표의 ‘판매’ 버튼으로 기록하세요."}</p></div></div>
-  ${S[SK().sl].length?`<div class="stk-sum sl-sum panel"><div><span>판매 수량</span><b>${won(sq)}</b></div><div><span>판매 금액 합계</span><b>${won(sv)}원</b></div><div><span>비용 합계 <small>(택배·박스·위탁가)</small></span><b class="neg">${(()=>{const c=log.reduce((n,x)=>n+saleCost(x),0);return c?"−"+won(c):"0"})()}원</b></div><div class="s"><span>이익금 합계 <small>(위탁은 차익)</small></span><b>${won(log.reduce((n,x)=>n+saleProfit(x),0))}원</b></div></div><div class="panel sf">
+  return `<div class="sec-head stk-loghead"><div><h3>판매 기록</h3><p>${S[SK().sl].length?`전체 ${S[SK().sl].length}건 중 <b>${log.length}건</b>${active?" (필터 적용)":""}`:"아직 기록된 판매가 없습니다. 위 표의 ‘판매’ 버튼으로 기록하세요."}</p></div><div class="tools"><button class="btn sm" data-chfee ${myMember()?"":"disabled"}>${icon("calc",13)} 판매처 수수료 설정</button></div></div>
+  ${S[SK().sl].length?`<div class="stk-sum sl-sum panel"><div><span>판매 수량</span><b>${won(sq)}</b></div><div><span>판매 금액 합계</span><b>${won(sv)}원</b></div><div><span>비용 합계 <small>(택배·박스·위탁가·수수료)</small></span><b class="neg">${(()=>{const c=log.reduce((n,x)=>n+saleCost(x),0);return c?"−"+won(c):"0"})()}원</b></div><div class="s"><span>이익금 합계 <small>(위탁은 차익)</small></span><b>${won(log.reduce((n,x)=>n+saleProfit(x),0))}원</b></div></div><div class="panel sf">
     <div class="sf-row"><div class="chips sf-per">${per}<button type="button" class="chip ${!f.from&&!f.to?"active":""}" data-sf-period="all">전체 기간</button></div>
       <label class="sf-date"><input type="date" class="sf-in" data-sf="from" value="${esc(f.from)}" aria-label="시작일"><span>~</span><input type="date" class="sf-in" data-sf="to" value="${esc(f.to)}" aria-label="종료일"></label></div>
     <div class="sf-row"><select class="sf-in" data-sf="channel" aria-label="판매처">${opt("","판매처 전체",f.channel)}${chans.map(c=>opt(c,c,f.channel)).join("")}${opt("__none","판매처 미입력",f.channel)}</select>
@@ -2025,7 +2052,7 @@ function renderSalesLog(all,me){const f=SF(),byId=new Map(all.map(r=>[r.id,r])),
       <input class="sf-in sf-q" id="sf-q" data-sf="q" value="${esc(f.q)}" placeholder="제품 · 컬러 · 메모 검색" aria-label="판매 기록 검색">${active?`<button type="button" class="btn sm ghost" data-sf-reset>필터 초기화</button>`:""}</div>
     ${byCh.size>1||active?`<div class="sf-ch">${[...byCh].sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span style="--cc:${chColor(k==="판매처 미입력"?"":k)}"><em class="dot"></em><i>${esc(k)}</i><b>${won(v)}원</b></span>`).join("")}</div>`:""}</div>
   ${log.length?`<div class="panel stk-wrap"><table class="stk log"><thead><tr><th>날짜</th><th>방식</th><th>판매처</th><th>품목 · ${SK().kits?"구성품":"제품"} · 컬러</th><th class="n">수량</th><th class="n">판매가</th><th class="n">판매 금액</th><th>배송</th><th class="n">비용</th><th class="n">이익금 · 차익</th><th>메모</th><th>기록</th><th></th></tr></thead><tbody>${log.map(x=>{const r=byId.get(x.stockId);
-    return `<tr><td class="mono">${esc(x.date||"")}</td><td><span class="mode-tag ${isConsign(x)?"consign":"buy"}">${MODE_LABEL[isConsign(x)?"consign":"buy"]}</span></td><td>${(x.channel||"").trim()?`<span class="ch-tag" style="--cc:${chColor(x.channel)}"><i></i>${esc(x.channel)}</span>`:`<span class="muted">미입력</span>`}</td><td>${r?`${esc(r.category||"")} · ${esc(r.product||"")} · <b>${esc(r.color||"")}</b>`:`<span class="muted">삭제된 품목</span>`}${(x.exchanges||[]).length?`<span class="ex-tag" title="${esc(exchangeText(x))}">${icon("swap",11)} 교환 ${(x.exchanges||[]).length>1?(x.exchanges.length+"회"):""}</span><small class="ex-from">${esc(exchangeText(x,true))}</small>`:""}</td><td class="n">${won(x.qty)}</td><td class="n">${won(x.price)}</td><td class="n">${won(saleAmt(x))}</td><td>${isConsign(x)?`<span class="muted">–</span>`:x.shipping?`<span class="ship-tag ${x.shipping}">${SHIP_LABEL[x.shipping]}</span>`:`<span class="muted">미선택</span>`}</td><td class="n cost ${saleCost(x)?"neg":"muted"}">${saleCost(x)?"−"+won(saleCost(x)):"–"}${saleCost(x)?`<small>${isConsign(x)?`위탁가 ${won(x.consignPrice)} × ${won(x.qty)}`:[saleShip(x)?`택배 ${won(saleShip(x))}`:"",saleBox(x)?`박스 ${won(saleBox(x))}`:""].filter(Boolean).join(" · ")}</small>`:""}</td><td class="n strong">${won(saleProfit(x))}</td><td>${esc(x.memo||"")}</td><td class="muted">${esc(x.by||"")}</td>
+    return `<tr><td class="mono">${esc(x.date||"")}</td><td><span class="mode-tag ${isConsign(x)?"consign":"buy"}">${MODE_LABEL[isConsign(x)?"consign":"buy"]}</span></td><td>${(x.channel||"").trim()?`<span class="ch-tag" style="--cc:${chColor(x.channel)}"><i></i>${esc(x.channel)}</span>`:`<span class="muted">미입력</span>`}</td><td>${r?`${esc(r.category||"")} · ${esc(r.product||"")} · <b>${esc(r.color||"")}</b>`:`<span class="muted">삭제된 품목</span>`}${(x.exchanges||[]).length?`<span class="ex-tag" title="${esc(exchangeText(x))}">${icon("swap",11)} 교환 ${(x.exchanges||[]).length>1?(x.exchanges.length+"회"):""}</span><small class="ex-from">${esc(exchangeText(x,true))}</small>`:""}</td><td class="n">${won(x.qty)}</td><td class="n">${won(x.price)}</td><td class="n">${won(saleAmt(x))}</td><td>${isConsign(x)?`<span class="muted">–</span>`:x.shipping?`<span class="ship-tag ${x.shipping}">${SHIP_LABEL[x.shipping]}</span>`:`<span class="muted">미선택</span>`}</td><td class="n cost ${saleCost(x)?"neg":"muted"}">${saleCost(x)?"−"+won(saleCost(x)):"–"}${saleCost(x)?`<small>${[isConsign(x)?`위탁가 ${won(x.consignPrice)} × ${won(x.qty)}`:"",saleShip(x)?`택배 ${won(saleShip(x))}`:"",saleBox(x)?`박스 ${won(saleBox(x))}`:"",saleFee(x)?`수수료 ${toF(x.feePct)?toF(x.feePct)+"%":""}${toF(x.feePct)&&toNum(x.feeFixed)?"+":""}${toNum(x.feeFixed)?won(x.feeFixed)+"원":""} ${won(saleFee(x))}`:""].filter(Boolean).join(" · ")}</small>`:""}</td><td class="n strong">${won(saleProfit(x))}</td><td>${esc(x.memo||"")}</td><td class="muted">${esc(x.by||"")}</td>
       <td class="act">${me?`<button class="btn sm ghost" data-sale-edit="${esc(x.id)}">수정</button><button class="btn sm ghost" data-sale-ex="${esc(x.id)}">교환</button><button class="btn sm ghost danger-t" data-sale-del="${esc(x.id)}">삭제</button>`:""}</td></tr>`}).join("")}</tbody><tfoot><tr><td colspan="4">합계 · ${log.length}건</td><td class="n">${won(sq)}</td><td></td><td class="n">${won(sv)}</td><td></td><td class="n neg">${(()=>{const c=log.reduce((n,x)=>n+saleCost(x),0);return c?"−"+won(c):"0"})()}</td><td class="n profit">${won(log.reduce((n,x)=>n+saleProfit(x),0))}</td><td colspan="3"></td></tr></tfoot></table></div>`
     :`<div class="panel"><div class="empty-block"><strong>조건에 맞는 판매 기록이 없습니다</strong><span>기간이나 판매처 필터를 바꿔보세요.</span><button class="btn sm" data-sf-reset>필터 초기화</button></div></div>`}`:""}`}
 let sfT=0;
@@ -2068,7 +2095,8 @@ function openSaleDialog(id,saleId){const sale=saleId?S[SK().sl].find(x=>x.id===s
       <label class="field only-consign"><span>위탁가 <small>(1개당)</small></span>${numIn("sl-consign",sale&&isConsign(sale)?toNum(sale.consignPrice):(S.lastConsign??""),"예: 20000")}</label>
       <div class="only-buy"><div class="field">배송<div class="seg ship-seg" role="group" aria-label="배송 방식"><button type="button" data-ship="paid">유료배송 <small>고객 부담</small></button><button type="button" data-ship="free">무료배송 <small>판매자 부담</small></button></div><input type="hidden" id="sl-shipping" value="${esc(sale?sale.shipping||"paid":S.lastShip||"paid")}"></div>
         <div class="row2"><label class="field ship-fee"><span>택배비 <small>(무료배송일 때 낸 금액)</small></span>${numIn("sl-fee",sale?toNum(sale.shipFee)||"":S.lastShipFee||"","예: 3000")}</label><label class="field"><span>택배박스 금액 <small>(선택)</small></span>${numIn("sl-box",sale?toNum(sale.boxFee)||"":S.lastBox||"","예: 500")}</label></div></div>
-      <div class="field">판매처<div class="ch-pick">${chans.map(c=>`<button type="button" class="chip ch-chip ${c===lastCh?"active":""}" data-ch="${esc(c)}" style="--cc:${chColor(c)}"><i></i>${esc(c)}</button>`).join("")}</div><input id="sl-ch" maxlength="40" value="${esc(lastCh)}" placeholder="직접 입력 (예: 오늘의집, 지인 판매)"></div>
+      <div class="field">판매처<div class="ch-pick">${chans.map(c=>`<button type="button" class="chip ch-chip ${c===lastCh?"active":""}" data-ch="${esc(c)}" style="--cc:${chColor(c)}"><i></i>${esc(c)}${chFee(c)?`<b class="ch-fee">${chFee(c).pct?chFee(c).pct+"%":""}${chFee(c).pct&&chFee(c).fixed?" + ":""}${chFee(c).fixed?won(chFee(c).fixed)+"원":""}</b>`:""}</button>`).join("")}</div><input id="sl-ch" maxlength="40" value="${esc(lastCh)}" placeholder="직접 입력 (예: 오늘의집, 지인 판매)"></div>
+      <div class="row2 sl-feerow"><label class="field"><span>수수료율 <small id="sl-feehint"></small></span><span class="sl-pct"><input id="sl-feepct" inputmode="decimal" value="${sale?(sale.feePct??""):(chFee(lastCh)?chFee(lastCh).pct||"":"")}" placeholder="0"><em>%</em></span></label><label class="field"><span>건당 고정 수수료 <small>(선택)</small></span><span class="sl-pct"><input id="sl-feefix" inputmode="numeric" value="${sale?(sale.feeFixed??""):(chFee(lastCh)?chFee(lastCh).fixed||"":"")}" placeholder="0"><em>원</em></span></label></div>
       <label class="field"><span>메모 <small>(선택)</small></span><input id="sl-memo" maxlength="120" value="${esc(sale?sale.memo||"":"")}" placeholder="예: 주문번호, 고객명, 특이사항"></label>
       <div class="sl-calc"><span>판매 금액<b id="sl-sum">0원</b></span><span><em id="sl-costlbl">비용</em><b id="sl-feeout" class="neg">0원</b><small id="sl-costd"></small></span><span class="p"><em id="sl-plbl">이익금</em><b id="sl-profit">0원</b></span></div>
       ${sale?`<p class="sl-note">${toNum(sale.deducted)?`이 기록으로 재고 ${won(sale.deducted)}개를 뺐습니다. 수량을 바꾸면 차이만큼 재고도 맞춰집니다.`:"이 기록은 재고에서 빼지 않았습니다."}</p>`:`<label class="field"><span class="inline-check"><input type="checkbox" id="sl-deduct" checked> 재고 수량에서 빼기</span></label>`}
@@ -2077,27 +2105,30 @@ function openSaleDialog(id,saleId){const sale=saleId?S[SK().sl].find(x=>x.id===s
       const upd=()=>{const x=saleFrom(f);const consign=x.mode==="consign";
         $$("[data-mode]",f).forEach(b=>b.classList.toggle("active",b.dataset.mode===modeIn.value));$$("[data-ship]",f).forEach(b=>b.classList.toggle("active",b.dataset.ship===shipIn.value));
         $$(".only-consign",f).forEach(e=>e.hidden=!consign);$$(".only-buy",f).forEach(e=>e.hidden=consign);feeWrap.classList.toggle("off",shipIn.value!=="free");$("#sl-fee",f).disabled=shipIn.value!=="free";
-        const c=saleCost(x);$("#sl-sum",f).textContent=won(saleAmt(x))+"원";$("#sl-feeout",f).textContent=(c?"−"+won(c):"0")+"원";$("#sl-costlbl",f).textContent=consign?"위탁가 합계":"택배·박스비";
-        $("#sl-costd",f).textContent=consign?`${won(x.consignPrice)} × ${won(x.qty)}`:[saleShip(x)?`택배 ${won(saleShip(x))}`:"",saleBox(x)?`박스 ${won(saleBox(x))}`:""].filter(Boolean).join(" · ");
+        const c=saleCost(x);$("#sl-sum",f).textContent=won(saleAmt(x))+"원";$("#sl-feeout",f).textContent=(c?"−"+won(c):"0")+"원";$("#sl-costlbl",f).textContent=consign?"위탁가 · 수수료":"택배·박스·수수료";
+        $("#sl-costd",f).textContent=[consign?`위탁가 ${won(x.consignPrice)} × ${won(x.qty)}`:"",saleShip(x)?`택배 ${won(saleShip(x))}`:"",saleBox(x)?`박스 ${won(saleBox(x))}`:"",saleFee(x)?`수수료 ${won(saleFee(x))}`:""].filter(Boolean).join(" · ");
+        const cfh=$("#sl-feehint",f),cfv=chFee($("#sl-ch",f).value);if(cfh)cfh.textContent=cfv?`(판매처 설정 ${cfv.pct?cfv.pct+"%":""}${cfv.pct&&cfv.fixed?" + ":""}${cfv.fixed?won(cfv.fixed)+"원":""})`:"(판매처 설정 없음)";
         $("#sl-plbl",f).textContent=consign?"차익":"이익금";$("#sl-profit",f).textContent=won(saleProfit(x))+"원";$("#sl-profit",f).classList.toggle("neg",saleProfit(x)<0)};
       $$("[data-mode]",f).forEach(b=>b.addEventListener("click",()=>{modeIn.value=b.dataset.mode;upd();if(modeIn.value==="consign"){const ci=$("#sl-consign",f);ci.focus();ci.select()}}));
       $$("[data-ship]",f).forEach(b=>b.addEventListener("click",()=>{shipIn.value=b.dataset.ship;upd();if(shipIn.value==="free"){const fi=$("#sl-fee",f);fi.focus();fi.select()}}));
-      ["#sl-qty","#sl-price","#sl-fee","#sl-box","#sl-consign"].forEach(id=>$(id,f).addEventListener("input",upd));upd();
+      ["#sl-qty","#sl-price","#sl-fee","#sl-box","#sl-consign","#sl-feepct","#sl-feefix"].forEach(id=>$(id,f).addEventListener("input",upd));upd();
       const ch=$("#sl-ch",f),sync=()=>$$("[data-ch]",f).forEach(b=>b.classList.toggle("active",b.dataset.ch===ch.value.trim()));
-      $$("[data-ch]",f).forEach(b=>b.addEventListener("click",()=>{ch.value=ch.value.trim()===b.dataset.ch?"":b.dataset.ch;sync()}));ch.addEventListener("input",sync);
+      const feeFill=()=>{if(f._feeTouched)return;const cf=chFee(ch.value);$("#sl-feepct",f).value=cf&&cf.pct?cf.pct:"";$("#sl-feefix",f).value=cf&&cf.fixed?cf.fixed:"";upd()};
+      ["#sl-feepct","#sl-feefix"].forEach(id=>$(id,f).addEventListener("input",()=>{f._feeTouched=true}));if(sale)f._feeTouched=true;
+      $$("[data-ch]",f).forEach(b=>b.addEventListener("click",()=>{ch.value=ch.value.trim()===b.dataset.ch?"":b.dataset.ch;sync();feeFill()}));ch.addEventListener("input",()=>{sync();feeFill()});
       $("#sl-del",f)?.addEventListener("click",async()=>{dlg.close();await deleteSale(sale.id)});
       setTimeout(()=>{$("#sl-qty",f).focus();$("#sl-qty",f).select()},30)},
     onSubmit(f){const x=saleFrom(f),qty=x.qty,pr=x.price,channel=$("#sl-ch",f).value.trim();if(!qty){toast("판매 수량을 입력해주세요. 반품은 마이너스(-)로 적을 수 있습니다.");return false}
       if(x.mode==="consign"&&$("#sl-consign",f).value.trim()===""){toast("위탁가를 입력해주세요.");$("#sl-consign",f).focus();return false}
       const cur=S[SK().st].find(y=>y.id===id);S.lastChannel=channel;S.lastMode=x.mode;if(x.mode==="consign")S.lastConsign=x.consignPrice;else{S.lastShip=x.shipping;if(x.shipping==="free")S.lastShipFee=x.shipFee||"";S.lastBox=x.boxFee||""}
-      const money={mode:x.mode,shipping:x.shipping,shipFee:x.shipFee,boxFee:x.boxFee,consignPrice:x.consignPrice};
+      const money={mode:x.mode,shipping:x.shipping,shipFee:x.shipFee,boxFee:x.boxFee,consignPrice:x.consignPrice,feePct:x.feePct,feeFixed:x.feeFixed};
       if(sale){const was=toNum(sale.deducted);let deducted=was;if(was&&cur){const diff=qty-was;if(diff)put(SK().st,{...cur,qty:toNum(cur.qty)-diff,updatedAt:Date.now()});deducted=qty}
         put(SK().sl,{...sale,date:$("#sl-date",f).value||sale.date,qty,price:pr,channel,memo:$("#sl-memo",f).value.trim(),...money,deducted,updatedAt:Date.now()});toast("판매 기록을 고쳤습니다");return}
       const deduct=$("#sl-deduct",f).checked;if(deduct&&cur&&qty>toNum(cur.qty)&&!confirm(`현재 재고(${won(cur.qty)}개)보다 많습니다. 그래도 기록할까요?`))return false;
       put(SK().sl,{id:uid("sl"),stockId:id,date:$("#sl-date",f).value||todayISO(),qty,price:pr,channel,memo:$("#sl-memo",f).value.trim(),...money,deducted:deduct?qty:0,by:me.name,createdAt:Date.now()});
       if(deduct&&cur)put(SK().st,{...cur,qty:toNum(cur.qty)-qty,updatedAt:Date.now()});toast(`${MODE_LABEL[x.mode]} · ${channel?channel+" · ":""}${x.mode==="consign"?"차익":"이익"} ${won(saleProfit(x))}원 기록했습니다`)}})}
 function saleFrom(f){const mode=$("#sl-mode",f).value==="consign"?"consign":"buy",shipping=$("#sl-shipping",f).value==="free"?"free":"paid";
-  return {mode,qty:toNum($("#sl-qty",f).value),price:toNum($("#sl-price",f).value),shipping,shipFee:mode==="buy"&&shipping==="free"?toNum($("#sl-fee",f).value):0,boxFee:mode==="buy"?toNum($("#sl-box",f).value):0,consignPrice:mode==="consign"?toNum($("#sl-consign",f).value):0}}
+  return {mode,qty:toNum($("#sl-qty",f).value),price:toNum($("#sl-price",f).value),shipping,shipFee:mode==="buy"&&shipping==="free"?toNum($("#sl-fee",f).value):0,boxFee:mode==="buy"?toNum($("#sl-box",f).value):0,consignPrice:mode==="consign"?toNum($("#sl-consign",f).value):0,feePct:$("#sl-feepct",f).value.trim()===""?"":toF($("#sl-feepct",f).value),feeFixed:$("#sl-feefix",f).value.trim()===""?"":toNum($("#sl-feefix",f).value)}}
 function stockLabel(r){return r?`${r.category||""} · ${r.product||""} · ${r.color||""}`:"삭제된 품목"}
 function exchangeText(x,last){const ex=x.exchanges||[];if(!ex.length)return "";const one=e=>`${e.date||""} ${stockLabel(S[SK().st].find(y=>y.id===e.fromStockId))} ${won(e.fromQty)}개 → ${stockLabel(S[SK().st].find(y=>y.id===e.toStockId))} ${won(e.toQty)}개`;
   if(last){const e=ex[ex.length-1],f=S[SK().st].find(y=>y.id===e.fromStockId);return `기존: ${f?`${f.product||""} ${f.color||""}`:"삭제된 품목"} ${won(e.fromQty)}개`}return ex.map(one).join("\n")}
@@ -2514,6 +2545,7 @@ document.addEventListener("click",async e=>{
   if((el=a("[data-bn-edit]"))){bnEditExisting(el.dataset.bnEdit);return}
   if(a(".bcv")&&!a(".bn")&&S.bsel){bnSelect(null);return}
   if(a("[data-kits-import]")){kitsImport();return}
+  if(a("[data-chfee]")){openChFees();return}
   if((el=a("[data-kview]"))){S.kDateView=el.dataset.kview==="1";render();return}
   if((el=a("[data-kmelt]"))){openMelt(el.dataset.kmelt);return}
   if((el=a("[data-kfx-refresh]"))){const r=S[SK().st].find(x=>x.id===el.dataset.kfxRefresh),snap=r&&kitsFxSnap(r);if(r&&snap.fxRate){put(SK().st,{...r,...snap,updatedAt:Date.now()});toast(`오늘 환율(1달러 = ${fxFmt(snap.fxRate)}원)로 바꿨습니다`)}else toast("환율을 아직 불러오지 못했습니다. 잠시 후 다시 눌러주세요.");return}
