@@ -1255,7 +1255,7 @@ select.cz-in{padding:0 10px;text-align:left;text-align-last:right;font-weight:60
 .sf-ch .sf-fee{color:var(--danger,#D93D3D);font-weight:700;font-variant-numeric:tabular-nums}.sf-ch .sf-fee.z{color:var(--ink-3);font-weight:600}
 .pos{color:#1F8A5B}.fd-sum .pos{color:#1F8A5B}
 .fd-add{padding:14px 16px;margin-bottom:12px;display:flex;flex-direction:column;gap:10px}
-.fd-add-h{display:flex;gap:10px;align-items:baseline;font-size:13px}.fd-add-h b{font-size:14px}
+.fd-add-h{display:flex;gap:10px;align-items:baseline;font-size:13px}.fd-add-h b{font-size:14px;white-space:nowrap}
 .fd-add-row{display:grid;grid-template-columns:150px minmax(0,2fr) minmax(0,3fr) 130px 140px;gap:8px}
 .fd-add-row label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--ink-3);min-width:0}
 .fd-add input:not([type=checkbox]),.fd-add select{height:36px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit;font-size:13.5px;padding:0 10px;width:100%;min-width:0}
@@ -1296,6 +1296,21 @@ select.cz-in{padding:0 10px;text-align:left;text-align-last:right;font-weight:60
 .stk.fd{min-width:1290px}.stk.fd .fd-catc{width:118px}.stk.fd select.fd-cat{min-width:0;padding:0 4px;cursor:pointer;-webkit-appearance:none;appearance:none;font-weight:600;color:var(--ink-2)}
 .fd-add-row{grid-template-columns:150px 130px minmax(0,2fr) minmax(0,3fr) 130px 140px}
 @media (max-width:900px){.fd-fwrap{grid-template-columns:1fr}.fd-fwrap .fd-f{border-left:0;border-top:1px solid var(--line)}}
+
+.fd-fwrap{grid-template-columns:292px minmax(0,1fr)}
+.fd-chart{border-left:1px solid var(--line);padding:14px 18px 12px;display:flex;flex-direction:column;min-width:0}
+.fch-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}.fch-h b{font-size:14px}.fch-h span{font-size:12px;color:var(--ink-3)}.fch-h em{font-style:normal;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.fch-list{display:flex;flex-direction:column;gap:2px}
+.fch-r{display:grid;grid-template-columns:112px minmax(0,1fr) 128px;align-items:center;gap:10px;border:0;background:transparent;font:inherit;text-align:left;padding:3px 6px;border-radius:8px;cursor:pointer;color:var(--ink);position:relative}
+.fch-r:hover{background:var(--surface-2)}.fch-r.on{background:var(--accent-soft)}.fch-r.dim{opacity:.45}.fch-r.dim:hover{opacity:.8}
+.fch-l{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fch-l small{font-size:11px;color:var(--ink-3);font-weight:500;margin-left:5px}
+.fch-t{height:12px;display:block;position:relative}.fch-t i{display:block;height:100%;background:var(--accent);border-radius:0 4px 4px 0;min-width:2px}
+.fch-v{font-size:12.5px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.fch-v small{display:inline-block;width:34px;font-size:11px;color:var(--ink-3);font-weight:600}
+.fch-r[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:120px;bottom:calc(100% + 2px);z-index:5;background:var(--ink);color:var(--surface);font-size:12px;font-weight:600;padding:5px 9px;border-radius:7px;white-space:nowrap;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.fch-tip{font-size:11px;color:var(--ink-3);margin:8px 6px 0}.fch-tip .linkish{border:0;background:none;color:var(--accent-text);font:inherit;font-weight:700;cursor:pointer;padding:0}
+.fch-empty{font-size:13px;color:var(--ink-3);padding:30px 6px}
+@media (max-width:900px){.fd-fwrap{grid-template-columns:1fr}.fd-add-row{grid-template-columns:1fr 1fr}.fd-add-row .w2,.fd-add-row .w3{grid-column:1/-1}.fd-cal{max-width:420px;margin:0 auto;width:100%;box-sizing:border-box}}
+@media (max-width:900px){.fd-chart{border-left:0;border-top:1px solid var(--line)}.fch-r{grid-template-columns:92px minmax(0,1fr) 112px;gap:8px}}
 </style>
 
 <section class="auth" id="auth" hidden>
@@ -2155,6 +2170,9 @@ function renderFund(){const me=myMember(),ro=me?"":"disabled",led=fundLedger(),f
   const md=d=>{const [,m,dd]=d.split("-");return `${+m}월 ${+dd}일`},pLabel=f.from||f.to?(f.from===f.to?md(f.from):`${f.from?md(f.from):"처음"} ~ ${f.to?md(f.to):"오늘"}`):f.month?((k=>{const [y,m]=k.split("-");return `${y}년 ${+m}월`})(f.month)):"";
   const day=new Map();led.forEach(({r})=>{const k=r.date||"";if(!k)return;const v=day.get(k)||{i:0,o:0,n:0};v.i+=toNum(r.inAmt);v.o+=toNum(r.outAmt);v.n++;day.set(k,v)});
   const calM=S.fdCal||(f.from||(f.month?f.month+"-01":"")||(led.length?led[led.length-1].r.date:"")||todayISO()).slice(0,7);
+  const chart=()=>{const ks=[...kinds].sort((a,b)=>b[1].a-a[1].a),tot=ks.reduce((n,[,v])=>n+v.a,0),mx=ks.length?ks[0][1].a:0;
+    return `<div class="fd-chart"><div class="fch-h"><b>분류별 지급</b><span>${esc(pLabel||"전체 기간")} · 합계 <em>${won(tot)}원</em></span></div>
+    ${ks.length?`<div class="fch-list" role="list">${ks.map(([k,v])=>{const pc=tot?v.a/tot*100:0;return `<button type="button" role="listitem" class="fch-r ${f.cat===k?"on":""} ${f.cat&&f.cat!==k?"dim":""}" data-fd-catf="${esc(k)}" data-tip="${esc(k)} · ${v.n}건 · ${won(v.a)}원 (${pc.toFixed(1)}%)" aria-label="${esc(k)} ${won(v.a)}원 ${pc.toFixed(1)}퍼센트"><span class="fch-l">${esc(k)}<small>${v.n}건</small></span><span class="fch-t"><i style="width:${mx?Math.max(1.5,v.a/mx*100):0}%"></i></span><span class="fch-v">${won(v.a)}원<small>${pc<1&&pc>0?"<1":Math.round(pc)}%</small></span></button>`}).join("")}</div><p class="fch-tip">막대를 누르면 그 분류만 봅니다${f.cat?` · <button type="button" class="linkish" data-fd-catf="${esc(f.cat)}">전체 분류 보기</button>`:""}</p>`:`<div class="fch-empty">이 기간에는 지급 내역이 없습니다.</div>`}</div>`};
   S.fdCalShown=calM;const cal=(()=>{const [y,m]=calM.split("-").map(Number),first=new Date(y,m-1,1).getDay(),dim=new Date(y,m,0).getDate(),td=todayISO();let c="";
     for(let i=0;i<first;i++)c+=`<span class="fc-d e"></span>`;
     for(let dd=1;dd<=dim;dd++){const k=`${calM}-${String(dd).padStart(2,"0")}`,v=day.get(k),sel=(f.from||f.to)&&k>=(f.from||"0")&&k<=(f.to||"9"),edge=k===f.from||k===f.to;
@@ -2162,7 +2180,7 @@ function renderFund(){const me=myMember(),ro=me?"":"disabled",led=fundLedger(),f
     return `<div class="fd-cal"><div class="fc-h"><button type="button" class="icon-btn sm" data-fd-cal="-1" aria-label="이전 달">‹</button><b>${y}년 ${m}월</b><button type="button" class="icon-btn sm" data-fd-cal="1" aria-label="다음 달">›</button></div>
       <div class="fc-w">${["일","월","화","수","목","금","토"].map(w=>`<span>${w}</span>`).join("")}</div><div class="fc-g">${c}</div><p class="fc-tip">날짜를 누르면 그날만, 다른 날을 한 번 더 누르면 그 사이 기간을 봅니다.</p></div>`})();
   const mon=new Map();led.forEach(x=>{const k=(x.r.date||"").slice(0,7);const m=mon.get(k)||{i:0,o:0,end:0};m.i+=toNum(x.r.inAmt);m.o+=toNum(x.r.outAmt);m.end=x.bal;mon.set(k,m)});
-  const kinds=new Map();list.forEach(({r})=>{if(toNum(r.outAmt)){const k=fundCat(r);const v=kinds.get(k)||{a:0,n:0};v.a+=toNum(r.outAmt);v.n++;kinds.set(k,v)}});
+  const kinds=new Map();led.filter(({r})=>inP(r)&&(!q||[r.party,r.desc,r.memo].some(v=>String(v||"").toLowerCase().includes(q)))&&(!f.type||toNum(r[f.type==="in"?"inAmt":f.type==="out"?"outAmt":"other"]))&&(!f.rc||(f.rc==="o"?!!r.receipt:!r.receipt))).forEach(({r})=>{if(toNum(r.outAmt)){const k=fundCat(r);const v=kinds.get(k)||{a:0,n:0};v.a+=toNum(r.outAmt);v.n++;kinds.set(k,v)}});
   const parties=[...new Set(led.map(x=>x.r.party).filter(Boolean))],descs=[...new Set(led.map(x=>x.r.desc).filter(Boolean))];
   const opt=(v,l,c)=>`<option value="${esc(v)}" ${v===c?"selected":""}>${esc(l)}</option>`;
   const ml=k=>{const [y,m]=k.split("-");return `${y}년 ${+m}월`};
@@ -2187,13 +2205,12 @@ function renderFund(){const me=myMember(),ro=me?"":"disabled",led=fundLedger(),f
       <label class="inline-check ${d.type==="out"?"":"dim"}"><input type="checkbox" class="fd-in" name="cb" ${d.cb?"checked":""} ${d.type==="out"?"":"disabled"} ${ro}> 카드캐시백 0.3% 같이 기록 <small class="muted" id="fd-cbv">${d.type==="out"&&toNum(d.amt)?`(+${won(Math.floor(toNum(d.amt)*0.003))}원)`:""}</small></label>
       <input class="fd-in fd-memo-in" name="memo" value="${esc(d.memo)}" placeholder="메모 (선택)" ${ro}><span class="spacer"></span><button class="btn primary" type="submit" ${ro}>${icon("plus",14)} 추가</button></div>
     <datalist id="fd-parties">${parties.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><datalist id="fd-descs">${descs.map(x=>`<option value="${esc(x)}">`).join("")}</datalist></form>
-  <div class="panel fd-fwrap">${cal}<div class="sf fd-f"><div class="sf-row"><div class="chips sf-per"><button type="button" class="chip ${f.month||f.from||f.to?"":"active"}" data-fd-month="">전체</button>${months.map(m=>`<button type="button" class="chip ${f.month===m?"active":""}" data-fd-month="${m}">${ml(m)}</button>`).join("")}</div>
+  <div class="panel fd-fwrap">${cal}${chart()}</div><div class="panel sf fd-f"><div class="sf-row"><div class="chips sf-per"><button type="button" class="chip ${f.month||f.from||f.to?"":"active"}" data-fd-month="">전체</button>${months.map(m=>`<button type="button" class="chip ${f.month===m?"active":""}" data-fd-month="${m}">${ml(m)}</button>`).join("")}</div>
       <span class="spacer"></span><div class="seg" data-seg-key="fdsort" role="group" aria-label="정렬"><button class="${S.fdAsc?"":"active"}" data-fd-sort="desc">최신순</button><button class="${S.fdAsc?"active":""}" data-fd-sort="asc">오래된 순</button></div></div>
     <div class="sf-row"><label class="sf-date"><input type="date" class="sf-in" data-fdf="from" value="${esc(f.from)}" aria-label="시작일"><span>~</span><input type="date" class="sf-in" data-fdf="to" value="${esc(f.to)}" aria-label="종료일"></label>${f.from||f.to?`<button type="button" class="btn sm ghost" data-fd-month="">기간 해제</button>`:""}</div>
     <div class="sf-row"><select class="sf-in" data-fdf="cat" aria-label="분류">${opt("","분류 전체",f.cat)}${cats.map(c=>opt(c,c,f.cat)).join("")}</select><select class="sf-in" data-fdf="type" aria-label="구분">${opt("","구분 전체",f.type)}${opt("in","수금만",f.type)}${opt("out","지급만",f.type)}${opt("other","타 계좌 거래만",f.type)}</select>
       <select class="sf-in" data-fdf="rc" aria-label="영수증">${opt("","영수증 전체",f.rc)}${opt("o","영수증 O",f.rc)}${opt("x","영수증 없음",f.rc)}</select>
-      <input class="sf-in sf-q" id="fd-q" data-fdf="q" value="${esc(f.q)}" placeholder="이름 · 내역 · 메모 검색" aria-label="자금 내역 검색">${active?`<button type="button" class="btn sm ghost" data-fd-reset>필터 초기화</button>`:""}</div>
-    ${kinds.size?`<div class="sf-ch"><em class="sf-ch-h">분류별 지급</em>${[...kinds].sort((a,b)=>b[1].a-a[1].a).map(([k,v])=>`<button type="button" class="fd-kc ${f.cat===k?"on":""}" data-fd-catf="${esc(k)}"><i>${esc(k)} <small>${v.n}건</small></i><b>${won(v.a)}원</b></button>`).join("")}</div>`:""}</div></div>
+      <input class="sf-in sf-q" id="fd-q" data-fdf="q" value="${esc(f.q)}" placeholder="이름 · 내역 · 메모 검색" aria-label="자금 내역 검색">${active?`<button type="button" class="btn sm ghost" data-fd-reset>필터 초기화</button>`:""}</div></div>
   ${list.length?`<div class="panel stk-wrap"><table class="stk fd"><thead><tr><th>일자</th><th>분류</th><th>이름</th><th>내역</th><th class="c">영수증<small>계산서</small></th><th class="n">타 계좌 거래</th><th class="n">수금</th><th class="n">지급</th><th class="n">잔액</th><th>메모</th><th>기록</th><th></th></tr></thead><tbody>${body}</tbody>
     <tfoot><tr><td colspan="5">합계 · ${list.length}건</td><td class="n">${won(sOther)}</td><td class="n pos">${won(sIn)}</td><td class="n neg">${won(sOut)}</td><td class="n">${won(pEnd)}</td><td colspan="3"></td></tr></tfoot></table></div>`
   :`<div class="panel"><div class="empty-block"><strong>${led.length?"조건에 맞는 내역이 없습니다":S.loaded?"아직 자금 내역이 없습니다":"불러오는 중…"}</strong>${!led.length&&S.loaded?`<span>자금운영현황 엑셀(.xlsx)을 가져오면 장부가 그대로 들어옵니다.</span><button class="btn sm primary" data-fd-import ${ro}>${icon("plus",13)} 엑셀 가져오기</button>`:""}${active?`<button class="btn sm" data-fd-reset>필터 초기화</button>`:""}</div></div>`}`}
