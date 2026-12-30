@@ -1900,14 +1900,15 @@ function bigBoardHTML(){const name=S.bigBoard;if(!name)return "";if(!boardPeople
     <button class="btn primary" data-bn-new="${esc(name)}" ${me?"":"disabled"}>${icon("plus",14)} 업무</button><button class="btn" data-bn-big-close>${icon("x",14)} 닫기</button></div>${bcvHTML(name,tasks,pl)}</div>`}
 function bnNodes(tasks,name,pl){const pos=bnLayout(tasks),cm=bnColorMap(tasks);
   return tasks.map(t=>{const st=TASK_ST[t.status]?t.status:"wait",p=pl.find(x=>x.id===t.projectId),by=t.createdBy&&t.createdBy!==name?t.createdBy:"",xy=pos.get(t.id),sel=S.bsel===t.id;
-    const par=t.parentId&&tasks.some(x=>x.id===t.parentId)?t.parentId:"",bc=cm.get(t.id)||"",lc=col(t.lineColor,""),tc=col(t.textColor,"");
-    return `<div class="bn st-${st}${sel?" sel":""}${bc?" has-bc "+(bnDark(bc)?"bc-dark":"bc-light"):""}${bc&&!col(t.boxColor,"")?" bc-inh":""}${tc?" has-tc":""}" data-bn="${esc(t.id)}" data-parent="${esc(par)}" data-lc="${lc}" data-links="${esc((t.links||[]).filter(id=>id!==t.id&&tasks.some(x=>x.id===id)).join(","))}" style="left:${Math.round(xy.x)}px;top:${Math.round(xy.y)}px${bc?";--bc:"+bc:""}${tc?";--tc:"+tc:""}" tabindex="0" aria-label="${esc(t.title)} · ${TASK_ST[st].l}"><button class="bn-st" data-task-cycle="${esc(t.id)}" title="눌러서 상태 변경">${TASK_ST[st].l}</button><div class="bn-t">${esc(t.title)}</div>${p||by?`<div class="bn-meta">${p?`<span class="chip-mini" style="--c:${p.color}"><i></i>${esc(p.name)}</span>`:""}${by?`<span class="bn-by">${esc(by)} 추가</span>`:""}</div>`:""}<span class="bn-h" title="끌어서 다른 업무와 연결"></span>${sel?bnTools(t.id):""}</div>`}).join("")}
+    const par=t.parentId&&tasks.some(x=>x.id===t.parentId)?t.parentId:"",bc=cm.get(t.id)||"",lc=col(t.lineColor,""),tc=col(t.textColor,""),pt=par?tasks.find(x=>x.id===par):null,lci=pt?(col(pt.lineColor,"")||cm.get(par)||""):"";
+    return `<div class="bn st-${st}${sel?" sel":""}${bc?" has-bc "+(bnDark(bc)?"bc-dark":"bc-light"):""}${bc&&!col(t.boxColor,"")?" bc-inh":""}${tc?" has-tc":""}" data-bn="${esc(t.id)}" data-parent="${esc(par)}" data-lc="${lc}" data-lci="${lci}" data-bc="${bc}" data-links="${esc((t.links||[]).filter(id=>id!==t.id&&tasks.some(x=>x.id===id)).join(","))}" style="left:${Math.round(xy.x)}px;top:${Math.round(xy.y)}px${bc?";--bc:"+bc:""}${tc?";--tc:"+tc:""}" tabindex="0" aria-label="${esc(t.title)} · ${TASK_ST[st].l}"><button class="bn-st" data-task-cycle="${esc(t.id)}" title="눌러서 상태 변경">${TASK_ST[st].l}</button><div class="bn-t">${esc(t.title)}</div>${p||by?`<div class="bn-meta">${p?`<span class="chip-mini" style="--c:${p.color}"><i></i>${esc(p.name)}</span>`:""}${by?`<span class="bn-by">${esc(by)} 추가</span>`:""}</div>`:""}<span class="bn-h" title="끌어서 다른 업무와 연결"></span>${sel?bnTools(t.id):""}</div>`}).join("")}
 function bnSeg(p,n){const a={x:p.offsetLeft+p.offsetWidth/2,y:p.offsetTop+p.offsetHeight/2},b={x:n.offsetLeft+n.offsetWidth/2,y:n.offsetTop+n.offsetHeight/2};
   const overlapX=n.offsetLeft<p.offsetLeft+p.offsetWidth&&n.offsetLeft+n.offsetWidth>p.offsetLeft;
   if(overlapX){const down=b.y>=a.y,sy=down?p.offsetTop+p.offsetHeight:p.offsetTop,ey=down?n.offsetTop:n.offsetTop+n.offsetHeight,my=(sy+ey)/2;return `M${a.x} ${sy}C${a.x} ${my} ${b.x} ${my} ${b.x} ${ey}`}
   const right=b.x>=a.x,sx=right?p.offsetLeft+p.offsetWidth:p.offsetLeft,ex=right?n.offsetLeft:n.offsetLeft+n.offsetWidth,mx=(sx+ex)/2;return `M${sx} ${a.y}C${mx} ${a.y} ${mx} ${b.y} ${ex} ${b.y}`}
 function bnLines(cv,tmp){const st=cv.querySelector(".bcv-stage"),svg=st.querySelector(".bcv-lines");if(!svg)return;const nodes=new Map([...st.querySelectorAll(".bn[data-bn]")].map(n=>[n.dataset.bn,n]));let out="";const ln=(key,c,d,lc)=>{out+=`<g class="ln" data-ln="${esc(key)}"><title>눌러서 연결 해제</title><path class="hit" d="${d}"/><path class="${c}" d="${d}"${lc?` style="stroke:${lc}"`:""}/></g>`};
-  nodes.forEach(n=>{const lc=n.dataset.lc||"",p=n.dataset.parent&&nodes.get(n.dataset.parent);if(p)ln("pa:"+n.dataset.bn,"pa",bnSeg(p,n),lc);(n.dataset.links||"").split(",").filter(Boolean).forEach(id=>{const t=nodes.get(id);if(t)ln("lk:"+n.dataset.bn+":"+id,"lk",bnSeg(n,t),lc)})});
+  nodes.forEach(n=>{const lc=n.dataset.lc||"",p=n.dataset.parent&&nodes.get(n.dataset.parent);if(p)ln("pa:"+n.dataset.bn,"pa",bnSeg(p,n),lc||lineShade(n.dataset.lci));
+    (n.dataset.links||"").split(",").filter(Boolean).forEach(id=>{const t=nodes.get(id);if(!t)return;const cs=[n.dataset.bc,t.dataset.bc].filter(Boolean);ln("lk:"+n.dataset.bn+":"+id,"lk",bnSeg(n,t),lc||(cs.length?lineShade(mixHex(cs)):""))})});
   svg.innerHTML=out+(tmp?`<path class="tmp" d="${tmp}"/>`:"")}
 function boardAfter(){$$(".bcv").forEach(cv=>{const st=cv.querySelector(".bcv-stage");let w=cv.clientWidth,h=cv.clientHeight;
   st.querySelectorAll(".bn").forEach(n=>{w=Math.max(w,n.offsetLeft+n.offsetWidth+60);h=Math.max(h,n.offsetTop+n.offsetHeight+60)});st.style.width=w+"px";st.style.height=h+"px";bnLines(cv)})}
@@ -1941,6 +1942,7 @@ function bnDark(hex){const {r,g,b}=hexToRgb(hex);return (r*299+g*587+b*114)/1000
 const BN_SW=["#FFFFFF","#FFE4E1","#FFF3C4","#DCFCE7","#DBEAFE","#EDE9FE","#DD3A2E","#F59E0B","#16A34A","#2563EB","#7C3AED","#DB2777","#0F766E","#0A0A0A"];
 const BN_TINT=.45;
 function mixHex(list){const c=list.map(hexToRgb),n=c.length;return rgbToHex(c.reduce((a,x)=>a+x.r,0)/n,c.reduce((a,x)=>a+x.g,0)/n,c.reduce((a,x)=>a+x.b,0)/n)}
+function lineShade(hex){if(!hex)return "";const {r,g,b}=hexToRgb(hex);return rgbToHex(r*.85,g*.85,b*.85)}
 function lightHex(hex,k=BN_TINT){const {r,g,b}=hexToRgb(hex);return rgbToHex(r+(255-r)*k,g+(255-g)*k,b+(255-b)*k)}
 /* effective box colours: own colour, else the parent's and every linked box's colour mixed together, then lightened */
 function bnColorMap(tasks){const by=new Map(tasks.map(t=>[t.id,t])),memo=new Map();
@@ -1968,29 +1970,31 @@ function openBqColor(name){if(!myMember()){toast("로그인 후 사용할 수 �
     onSubmit(){saveBqColor(name,v.bq,v.bqt);toast(`${name} 박스 색상을 저장했습니다`);render()}})}
 function openBnColor(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;
   const v={box:col(t.boxColor,""),line:col(t.lineColor,""),text:col(t.textColor,"")};
-  const mine=S.tasks.filter(x=>x.person===t.person),cm=bnColorMap(mine),inh=cm.inherit(id);
+  const mine=S.tasks.filter(x=>x.person===t.person),cm=bnColorMap(mine),inh=cm.inherit(id);const ptk=mine.find(x=>x.id===t.parentId),pli=ptk?(col(ptk.lineColor,"")||cm.get(ptk.id)||""):"";
   const desc=(pid,acc=[])=>{mine.filter(x=>x.parentId===pid&&!acc.includes(x)).forEach(x=>{acc.push(x);desc(x.id,acc)});return acc};
   const owned=desc(id).filter(x=>col(x.boxColor,""));
   openDialog({title:"업무 색상",desc:`‘${t.title}’ 박스·선·글씨 색을 R·G·B 값이나 색 견본으로 바꿉니다. 색을 따로 넣지 않은 하위 업무는 상위 박스 색을 연하게 따라가고, 다른 박스와 연결되면 두 색이 섞입니다.`,
     body:`<div class="bnc-prev"><div class="bnc-pa">상위 업무</div><svg viewBox="0 0 80 40" aria-hidden="true"><path d="M0 20C40 20 40 20 80 20"/></svg><div class="bn st-wait" id="bnc-node"><span class="bn-st">대기</span><div class="bn-t">${esc(t.title)}</div></div></div>
       ${colorPart("box","박스 색",v.box,inh||"#FFFFFF",inh?"상위·연결 색 따라가기":"기본색")}${inh?`<p class="bnc-note">따라가는 색: <i style="--sw:${inh}"></i>${inh}</p>`:""}
-      ${colorPart("text","글씨 색",v.text,"#0A0A0A","자동")}${colorPart("line","선 색",v.line,"#6B6F6B")}
+      ${colorPart("text","글씨 색",v.text,"#0A0A0A","자동")}${colorPart("line","선 색",v.line,"#6B6F6B","박스 색 따라가기")}
       ${owned.length?`<label class="field"><span class="inline-check"><input type="checkbox" id="bnc-kids"> 하위 업무 ${owned.length}개에 직접 넣은 박스 색을 지우고 이 색을 연하게 따라가게 하기</span></label>`:""}
       <div class="dlg-actions"><span class="spacer"></span><button type="button" class="btn" data-close>취소</button><button class="btn primary" type="submit">저장</button></div>`,
     onMount(f){const node=$("#bnc-node",f),path=$(".bnc-prev path",f);let sync;
       const paint=()=>{const bx=v.box||inh;node.classList.toggle("has-bc",!!bx);node.classList.toggle("bc-dark",!!bx&&bnDark(bx));node.classList.toggle("bc-light",!!bx&&!bnDark(bx));if(bx)node.style.setProperty("--bc",bx);else node.style.removeProperty("--bc");
-        node.classList.toggle("has-tc",!!v.text);if(v.text)node.style.setProperty("--tc",v.text);else node.style.removeProperty("--tc");path.style.stroke=v.line||"";sync&&sync()};
+        node.classList.toggle("has-tc",!!v.text);if(v.text)node.style.setProperty("--tc",v.text);else node.style.removeProperty("--tc");path.style.stroke=v.line||lineShade(pli)||"";sync&&sync()};
       sync=bindColorParts(f,v,paint);paint()},
     onSubmit(f){const kids=$("#bnc-kids",f)?.checked,now=Date.now();
       put("tasks",{...t,boxColor:v.box,lineColor:v.line,textColor:v.text,updatedAt:now});
       if(kids)owned.forEach(x=>put("tasks",{...x,boxColor:"",updatedAt:now}));
       toast("업무 색상을 저장했습니다");render()}})}
 /* one-time: child boxes that were given exactly their parent's colour now follow the parent (lighter) instead */
-function bnInheritMigrate(){if(!S.loaded||!myMember()||S._inhMig)return;const d=bqDoc();if(d.inhMig){S._inhMig=true;return}S._inhMig=true;
-  const by=new Map(S.tasks.map(t=>[t.id,t])),now=Date.now();
-  const hit=S.tasks.filter(t=>t.id!=="_bq"&&t.parentId&&by.has(t.parentId)&&col(t.boxColor,"")&&col(t.boxColor,"")===col(by.get(t.parentId).boxColor,""));
-  put("tasks",{...d,id:"_bq",inhMig:now,updatedAt:now});hit.forEach(t=>put("tasks",{...t,boxColor:"",updatedAt:now}));
-  if(hit.length)toast(`기존 하위 업무 ${hit.length}개가 상위 박스 색을 연하게 따라가도록 바꿨습니다`)}
+function bnInheritMigrate(){if(!S.loaded||!myMember()||S._inhMig)return;S._inhMig=true;const d=bqDoc();if(d.inhMig&&d.inhMigLine)return;
+  const by=new Map(S.tasks.map(t=>[t.id,t])),now=Date.now(),same=(t,k)=>t.id!=="_bq"&&t.parentId&&by.has(t.parentId)&&col(t[k],"")&&col(t[k],"")===col(by.get(t.parentId)[k],"");
+  const hb=d.inhMig?[]:S.tasks.filter(t=>same(t,"boxColor")),hl=d.inhMigLine?[]:S.tasks.filter(t=>same(t,"lineColor"));
+  put("tasks",{...d,id:"_bq",inhMig:d.inhMig||now,inhMigLine:now,updatedAt:now});
+  const ch=new Map();hb.forEach(t=>ch.set(t.id,{...(ch.get(t.id)||t),boxColor:""}));hl.forEach(t=>ch.set(t.id,{...(ch.get(t.id)||t),lineColor:""}));
+  ch.forEach(t=>put("tasks",{...t,updatedAt:now}));
+  if(ch.size)toast(`기존 하위 업무 ${ch.size}개가 상위 박스 색을 따라가도록 바꿨습니다`)}
 async function bnUnlink(key){const [kind,a,b]=String(key).split(":"),ta=S.tasks.find(x=>x.id===a);if(!ta)return;
   if(kind==="pa"){const par=S.tasks.find(x=>x.id===ta.parentId);if(!await askConfirm(`‘${par?par.title:"상위 업무"}’ → ‘${ta.title}’ 연결을 해제할까요? 업무는 그대로 남습니다.`,"해제"))return;
     const n=$(`.bn[data-bn="${CSS.escape(a)}"]`);put("tasks",{...ta,parentId:"",...(n?{x:n.offsetLeft,y:n.offsetTop}:{}),updatedAt:Date.now()})}
