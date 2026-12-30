@@ -901,6 +901,14 @@ body.bz-open{overflow:hidden}
 .bqc-prev strong{font-size:15px}.bqc-prev span{font-size:12px;color:var(--ink-3)}
 .bqc-prev .bqc-in{margin-top:8px;padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);font-size:12px;color:var(--ink-3)}
 .bqc-prev.has-bqc{background:var(--bqc)}.bqc-prev.has-bqc strong{color:#0A0A0A}.bqc-prev.bqc-dark strong{color:#FFF}.bqc-prev.bqc-dark span{color:rgba(255,255,255,.75)}
+.bcv-lines path.hit{stroke:transparent!important;stroke-width:14;stroke-dasharray:none;pointer-events:stroke;cursor:pointer}
+.bcv-lines .ln:hover path.pa,.bcv-lines .ln:hover path.lk{stroke:#DD3A2E!important;stroke-width:3}
+.bn.has-tc .bn-t,.bn.has-tc.st-done .bn-t{color:var(--tc)!important;opacity:1}
+.bq.has-bqt .bq-who strong,.bq.has-bqt .bq-sec h4,.bq.has-bqt .bq-sec h4 .dir{color:var(--bqt)!important}
+.bq.has-bqt .bq-who span,.bq.has-bqt .bq-sec h4 .hint,.bq.has-bqt .bq-empty,.bq.has-bqt .bq-more{color:color-mix(in srgb,var(--bqt) 75%,transparent)!important}
+.bq.has-bqc .bq-sec h4 .btn:not(.primary),.bq.has-bqt .bq-sec h4 .btn:not(.primary){color:var(--ink)!important}.bq.has-bqc .bq-sec h4 .btn.primary,.bq.has-bqt .bq-sec h4 .btn.primary{color:var(--accent-ink)!important}
+.bqc-prev.has-bqt strong,.bqc-prev.has-bqt span{color:var(--bqt)!important}
+.bnc-note{margin:-4px 0 12px;font-size:12px;color:var(--ink-3);display:flex;align-items:center;gap:6px}.bnc-note i{width:14px;height:14px;border-radius:4px;background:var(--sw);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
 .bcv.linking .bn{cursor:copy}.bcv.linking .bn:hover,.bn.link-hover{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparent);border-color:var(--accent)}
 @media (max-width:700px){.bz{padding:12px}.bz-hint{display:none}.bq-btns .bq-big{padding:0 8px}}
 
@@ -1862,11 +1870,11 @@ function renderTeam(){const me=myMember(),pl=projects();
     const who={id:m?m.id:"",name,color:m?m.color:MEMBER_COLORS[i%MEMBER_COLORS.length]};
     const memoRow=x=>{const f=S.members.find(y=>y.id===x.from),unread=mine&&x.from!==me.id&&!(Array.isArray(x.readBy)&&x.readBy.includes(me.id));
       return `<li class="${unread?"unread":""}"><div class="mh"><strong>${esc(f?f.name:"알 수 없음")}</strong><span>→ ${esc(name)}</span><time>${fmtTime(x.createdAt)}</time>${unread?`<button class="btn sm" data-read-memo="${esc(x.id)}">읽음</button>`:""}</div><p>${esc(x.text)}</p></li>`};
-    const bqc=bqColor(name);
-    return `<section class="bq ${mine?"mine":""}${bqc?" has-bqc "+(bnDark(bqc)?"bqc-dark":"bqc-light"):""}" style="--ac:${col(themeColor(who.color),"#13C8E8")}${bqc?";--bqc:"+bqc:""}">
+    const bqc=bqColor(name),bqt=bqText(name);
+    return `<section class="bq ${mine?"mine":""}${bqc?" has-bqc "+(bnDark(bqc)?"bqc-dark":"bqc-light"):""}${bqt?" has-bqt":""}" style="--ac:${col(themeColor(who.color),"#13C8E8")}${bqc?";--bqc:"+bqc:""}${bqt?";--bqt:"+bqt:""}">
       <header class="bq-head">${avatar(who,38)}<div class="bq-who"><strong>${esc(name)}${mine?"<em>나</em>":""}</strong><span>${m?esc(m.role||"직무 미정"):"가입 전"}</span></div>
         <div class="bq-cnt"><span><b>${cnt("doing")}</b>진행</span><span><b>${cnt("wait")}</b>대기</span><span><b>${cnt("done")}</b>완료</span></div><button class="bq-color" data-bq-color="${esc(name)}" title="${esc(name)} 박스 색상" aria-label="${esc(name)} 박스 색상" ${me?"":"disabled"}><i></i></button></header>
-      <div class="bq-sec"><h4>하는 업무 <span class="hint">빈 곳 더블클릭 · 끌어서 이동 · Tab 하위 업무</span><span class="bq-btns"><button class="btn primary sm bq-new" data-bn-new="${esc(name)}" ${me?"":"disabled"}>${icon("plus",13)} 업무</button><button class="btn sm bq-big" data-bn-big="${esc(name)}">${icon("expand",13)} 크게보기</button></span></h4>
+      <div class="bq-sec"><h4>하는 업무 <span class="hint">빈 곳 더블클릭 · 끌어서 이동 · Tab 하위 업무 · 선 누르면 연결 해제</span><span class="bq-btns"><button class="btn primary sm bq-new" data-bn-new="${esc(name)}" ${me?"":"disabled"}>${icon("plus",13)} 업무</button><button class="btn sm bq-big" data-bn-big="${esc(name)}">${icon("expand",13)} 크게보기</button></span></h4>
         ${S.bigBoard===name?`<div class="bcv-ph">${icon("expand",16)} 크게보기에서 편집 중입니다<button class="btn sm" data-bn-big-close>작게 보기</button></div>`:bcvHTML(name,tasks,pl)}</div>
       <div class="bq-sec"><h4>메모 남기기 <span class="dir">${me?`${esc(me.name)} → ${mine?"전체 팀원":esc(name)}`:"로그인 필요"}</span></h4>
         <form class="bq-form bq-memo" data-memo-person="${esc(name)}"><input name="text" maxlength="500" placeholder="${mine?"팀 전체에게 남길 메모":esc(name)+"에게 남길 메모"}" aria-label="${esc(name)}에게 메모" ${me?"":"disabled"}><button class="btn sm" ${me?"":"disabled"}>보내기</button></form>
@@ -1888,19 +1896,19 @@ function bigBoardHTML(){const name=S.bigBoard;if(!name)return "";if(!boardPeople
   const tasks=S.tasks.filter(t=>t.person===name).sort((a,b)=>(ord[a.status]??1)-(ord[b.status]??1)||(b.createdAt||0)-(a.createdAt||0));
   const cnt=k=>tasks.filter(t=>(t.status||"wait")===k).length;
   return `<div class="bz" role="dialog" aria-modal="true" aria-label="${esc(name)} 업무 크게보기"><div class="bz-head">${avatar(m||{name},40)}<div class="bz-who"><strong>${esc(name)}</strong><span>하는 업무 · 진행 ${cnt("doing")} · 대기 ${cnt("wait")} · 완료 ${cnt("done")}</span></div>
-    <span class="bz-hint">빈 곳 더블클릭으로 추가 · 끌어서 이동 · Tab 하위 업무 · 오른쪽 점을 끌어 다른 업무와 연결</span>
+    <span class="bz-hint">빈 곳 더블클릭으로 추가 · 끌어서 이동 · Tab 하위 업무 · 오른쪽 점을 끌어 다른 업무와 연결 · 선을 누르면 연결 해제</span>
     <button class="btn primary" data-bn-new="${esc(name)}" ${me?"":"disabled"}>${icon("plus",14)} 업무</button><button class="btn" data-bn-big-close>${icon("x",14)} 닫기</button></div>${bcvHTML(name,tasks,pl)}</div>`}
-function bnNodes(tasks,name,pl){const pos=bnLayout(tasks);
+function bnNodes(tasks,name,pl){const pos=bnLayout(tasks),cm=bnColorMap(tasks);
   return tasks.map(t=>{const st=TASK_ST[t.status]?t.status:"wait",p=pl.find(x=>x.id===t.projectId),by=t.createdBy&&t.createdBy!==name?t.createdBy:"",xy=pos.get(t.id),sel=S.bsel===t.id;
-    const par=t.parentId&&tasks.some(x=>x.id===t.parentId)?t.parentId:"",bc=col(t.boxColor,""),lc=col(t.lineColor,"");
-    return `<div class="bn st-${st}${sel?" sel":""}${bc?" has-bc "+(bnDark(bc)?"bc-dark":"bc-light"):""}" data-bn="${esc(t.id)}" data-parent="${esc(par)}" data-lc="${lc}" data-links="${esc((t.links||[]).filter(id=>id!==t.id&&tasks.some(x=>x.id===id)).join(","))}" style="left:${Math.round(xy.x)}px;top:${Math.round(xy.y)}px${bc?";--bc:"+bc:""}" tabindex="0" aria-label="${esc(t.title)} · ${TASK_ST[st].l}"><button class="bn-st" data-task-cycle="${esc(t.id)}" title="눌러서 상태 변경">${TASK_ST[st].l}</button><div class="bn-t">${esc(t.title)}</div>${p||by?`<div class="bn-meta">${p?`<span class="chip-mini" style="--c:${p.color}"><i></i>${esc(p.name)}</span>`:""}${by?`<span class="bn-by">${esc(by)} 추가</span>`:""}</div>`:""}<span class="bn-h" title="끌어서 다른 업무와 연결"></span>${sel?bnTools(t.id):""}</div>`}).join("")}
+    const par=t.parentId&&tasks.some(x=>x.id===t.parentId)?t.parentId:"",bc=cm.get(t.id)||"",lc=col(t.lineColor,""),tc=col(t.textColor,"");
+    return `<div class="bn st-${st}${sel?" sel":""}${bc?" has-bc "+(bnDark(bc)?"bc-dark":"bc-light"):""}${bc&&!col(t.boxColor,"")?" bc-inh":""}${tc?" has-tc":""}" data-bn="${esc(t.id)}" data-parent="${esc(par)}" data-lc="${lc}" data-links="${esc((t.links||[]).filter(id=>id!==t.id&&tasks.some(x=>x.id===id)).join(","))}" style="left:${Math.round(xy.x)}px;top:${Math.round(xy.y)}px${bc?";--bc:"+bc:""}${tc?";--tc:"+tc:""}" tabindex="0" aria-label="${esc(t.title)} · ${TASK_ST[st].l}"><button class="bn-st" data-task-cycle="${esc(t.id)}" title="눌러서 상태 변경">${TASK_ST[st].l}</button><div class="bn-t">${esc(t.title)}</div>${p||by?`<div class="bn-meta">${p?`<span class="chip-mini" style="--c:${p.color}"><i></i>${esc(p.name)}</span>`:""}${by?`<span class="bn-by">${esc(by)} 추가</span>`:""}</div>`:""}<span class="bn-h" title="끌어서 다른 업무와 연결"></span>${sel?bnTools(t.id):""}</div>`}).join("")}
 function bnSeg(p,n){const a={x:p.offsetLeft+p.offsetWidth/2,y:p.offsetTop+p.offsetHeight/2},b={x:n.offsetLeft+n.offsetWidth/2,y:n.offsetTop+n.offsetHeight/2};
   const overlapX=n.offsetLeft<p.offsetLeft+p.offsetWidth&&n.offsetLeft+n.offsetWidth>p.offsetLeft;
   if(overlapX){const down=b.y>=a.y,sy=down?p.offsetTop+p.offsetHeight:p.offsetTop,ey=down?n.offsetTop:n.offsetTop+n.offsetHeight,my=(sy+ey)/2;return `M${a.x} ${sy}C${a.x} ${my} ${b.x} ${my} ${b.x} ${ey}`}
   const right=b.x>=a.x,sx=right?p.offsetLeft+p.offsetWidth:p.offsetLeft,ex=right?n.offsetLeft:n.offsetLeft+n.offsetWidth,mx=(sx+ex)/2;return `M${sx} ${a.y}C${mx} ${a.y} ${mx} ${b.y} ${ex} ${b.y}`}
-function bnLines(cv,tmp){const st=cv.querySelector(".bcv-stage"),svg=st.querySelector(".bcv-lines");if(!svg)return;const nodes=new Map([...st.querySelectorAll(".bn[data-bn]")].map(n=>[n.dataset.bn,n]));const g={},add=(k,seg)=>{g[k]=(g[k]||"")+seg};
-  nodes.forEach(n=>{const lc=n.dataset.lc||"",p=n.dataset.parent&&nodes.get(n.dataset.parent);if(p)add("pa|"+lc,bnSeg(p,n));(n.dataset.links||"").split(",").filter(Boolean).forEach(id=>{const t=nodes.get(id);if(t)add("lk|"+lc,bnSeg(n,t))})});
-  svg.innerHTML=Object.entries(g).map(([k,d])=>{const [c,lc]=k.split("|");return `<path class="${c}" d="${d}"${lc?` style="stroke:${lc}"`:""}/>`}).join("")+(tmp?`<path class="tmp" d="${tmp}"/>`:"")}
+function bnLines(cv,tmp){const st=cv.querySelector(".bcv-stage"),svg=st.querySelector(".bcv-lines");if(!svg)return;const nodes=new Map([...st.querySelectorAll(".bn[data-bn]")].map(n=>[n.dataset.bn,n]));let out="";const ln=(key,c,d,lc)=>{out+=`<g class="ln" data-ln="${esc(key)}"><title>눌러서 연결 해제</title><path class="hit" d="${d}"/><path class="${c}" d="${d}"${lc?` style="stroke:${lc}"`:""}/></g>`};
+  nodes.forEach(n=>{const lc=n.dataset.lc||"",p=n.dataset.parent&&nodes.get(n.dataset.parent);if(p)ln("pa:"+n.dataset.bn,"pa",bnSeg(p,n),lc);(n.dataset.links||"").split(",").filter(Boolean).forEach(id=>{const t=nodes.get(id);if(t)ln("lk:"+n.dataset.bn+":"+id,"lk",bnSeg(n,t),lc)})});
+  svg.innerHTML=out+(tmp?`<path class="tmp" d="${tmp}"/>`:"")}
 function boardAfter(){$$(".bcv").forEach(cv=>{const st=cv.querySelector(".bcv-stage");let w=cv.clientWidth,h=cv.clientHeight;
   st.querySelectorAll(".bn").forEach(n=>{w=Math.max(w,n.offsetLeft+n.offsetWidth+60);h=Math.max(h,n.offsetTop+n.offsetHeight+60)});st.style.width=w+"px";st.style.height=h+"px";bnLines(cv)})}
 window.addEventListener("resize",()=>{if(S.nav==="team")boardAfter()});
@@ -1923,44 +1931,66 @@ function bnEditExisting(id){const t=S.tasks.find(x=>x.id===id),n=$(`.bn[data-bn=
 async function bnDelete(id,ask=true){const t=S.tasks.find(x=>x.id===id);if(!t)return;if(ask&&!await askConfirm(`‘${t.title}’ 업무를 삭제할까요?${S.tasks.some(x=>x.parentId===id)?" 하위 업무는 남습니다.":""}`))return;
   for(const c of S.tasks.filter(x=>x.parentId===id))put("tasks",{...c,parentId:t.parentId||"",updatedAt:Date.now()});for(const c of S.tasks.filter(x=>Array.isArray(x.links)&&x.links.includes(id)))put("tasks",{...c,links:c.links.filter(y=>y!==id),updatedAt:Date.now()});if(S.bsel===id)S.bsel=null;remove("tasks",id);toast("업무를 삭제했습니다")}
 function bnTools(id){return `<div class="bn-tools"><button data-bn-child="${esc(id)}">+ 하위</button><button data-bn-edit="${esc(id)}">편집</button><button data-bn-link="${esc(id)}">연결</button><button data-bn-color="${esc(id)}">색상</button><button data-task-del="${esc(id)}">삭제</button></div>`}
-function bqColors(){const d=S.tasks.find(x=>x.id==="_bq");return d&&d.colors&&typeof d.colors==="object"?d.colors:{}}
+function bqDoc(){return S.tasks.find(x=>x.id==="_bq")||{id:"_bq"}}
+function bqColors(){const d=bqDoc();return d.colors&&typeof d.colors==="object"?d.colors:{}}
+function bqTexts(){const d=bqDoc();return d.texts&&typeof d.texts==="object"?d.texts:{}}
 function bqColor(name){return col(bqColors()[name],"")}
-function saveBqColor(name,hex){const d=S.tasks.find(x=>x.id==="_bq")||{id:"_bq"},colors={...bqColors()};if(hex)colors[name]=hex;else delete colors[name];put("tasks",{...d,id:"_bq",colors,updatedAt:Date.now()})}
-function openBqColor(name){if(!myMember()){toast("로그인 후 사용할 수 있습니다.");return}let c=bqColor(name);
-  openDialog({title:`${name} 박스 색상`,desc:"업무현황에서 이 팀원 칸의 배경색을 R·G·B 값이나 색 견본으로 바꿉니다. 팀원 모두에게 같은 색으로 보입니다.",
-    body:`<div class="bqc-prev" id="bqc-prev"><strong>${esc(name)}</strong><span>하는 업무 · 메모</span><div class="bqc-in">업무 칸</div></div>
-      <div class="field bnc-part"><div class="bnc-top"><span>박스 색</span><label class="bnc-def"><input type="checkbox" data-def ${c?"":"checked"}> 기본색</label></div>${rgbEditor("bq",c||"#FFFFFF")}<div class="swatches">${BN_SW.map(x=>`<button type="button" data-sw="${x}" style="--sw:${x}" aria-label="${x}"></button>`).join("")}</div></div>
-      <div class="dlg-actions"><span class="spacer"></span><button type="button" class="btn" data-close>취소</button><button class="btn primary" type="submit">저장</button></div>`,
-    onMount(f){const pv=$("#bqc-prev",f),pt=$(".bnc-part",f),w=$("[data-rgb]",f);
-      const paint=()=>{pv.classList.toggle("has-bqc",!!c);pv.classList.toggle("bqc-dark",!!c&&bnDark(c));if(c)pv.style.setProperty("--bqc",c);else pv.style.removeProperty("--bqc");
-        $("[data-def]",pt).checked=!c;pt.classList.toggle("off",!c);$$("[data-sw]",pt).forEach(b=>b.classList.toggle("on",b.dataset.sw===c))};
-      w.addEventListener("input",e=>{c=readRgb(w,e.target);paint()});
-      $$("[data-sw]",pt).forEach(b=>b.addEventListener("click",()=>{setRgb(w,b.dataset.sw);c=b.dataset.sw;paint()}));
-      $("[data-def]",pt).addEventListener("change",e=>{c=e.target.checked?"":readRgb(w,$("[data-ch=r]",w));paint()});paint()},
-    onSubmit(){saveBqColor(name,c);toast(c?`${name} 박스 색을 바꿨습니다`:`${name} 박스를 기본색으로 되돌렸습니다`);render()}})}
+function bqText(name){return col(bqTexts()[name],"")}
+function saveBqColor(name,hex,txt){const d=bqDoc(),colors={...bqColors()},texts={...bqTexts()};if(hex)colors[name]=hex;else delete colors[name];if(txt!==undefined){if(txt)texts[name]=txt;else delete texts[name]}put("tasks",{...d,id:"_bq",colors,texts,updatedAt:Date.now()})}
 function bnDark(hex){const {r,g,b}=hexToRgb(hex);return (r*299+g*587+b*114)/1000<150}
 const BN_SW=["#FFFFFF","#FFE4E1","#FFF3C4","#DCFCE7","#DBEAFE","#EDE9FE","#DD3A2E","#F59E0B","#16A34A","#2563EB","#7C3AED","#DB2777","#0F766E","#0A0A0A"];
-function openBnColor(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;
-  let box=col(t.boxColor,""),line=col(t.lineColor,"");const kids=S.tasks.filter(x=>x.parentId===id).length;
-  const part=(k,lab,cur,def)=>`<div class="field bnc-part" data-part="${k}"><div class="bnc-top"><span>${lab}</span><label class="bnc-def"><input type="checkbox" data-def ${cur?"":"checked"}> 기본색</label></div>${rgbEditor(k,cur||def)}<div class="swatches">${BN_SW.map(c=>`<button type="button" data-sw="${c}" style="--sw:${c}" aria-label="${c}"></button>`).join("")}</div></div>`;
-  openDialog({title:"업무 색상",desc:`‘${t.title}’ 박스와 선 색을 R·G·B 값이나 색 견본으로 바꿉니다. 선 색은 이 업무로 이어지는 선과 이 업무에서 연결한 선에 적용됩니다.`,
-    body:`<div class="bnc-prev"><div class="bnc-pa">상위 업무</div><svg viewBox="0 0 80 40" aria-hidden="true"><path d="M0 20C40 20 40 20 80 20"/></svg><div class="bn st-wait" id="bnc-node"><span class="bn-st">대기</span><div class="bn-t">${esc(t.title)}</div></div></div>
-      ${part("box","박스 색",box,"#FFFFFF")}${part("line","선 색",line,"#6B6F6B")}
-      ${kids?`<label class="field"><span class="inline-check"><input type="checkbox" id="bnc-kids"> 하위 업무 ${kids}개에도 같은 색 적용</span></label>`:""}
+const BN_TINT=.45;
+function mixHex(list){const c=list.map(hexToRgb),n=c.length;return rgbToHex(c.reduce((a,x)=>a+x.r,0)/n,c.reduce((a,x)=>a+x.g,0)/n,c.reduce((a,x)=>a+x.b,0)/n)}
+function lightHex(hex,k=BN_TINT){const {r,g,b}=hexToRgb(hex);return rgbToHex(r+(255-r)*k,g+(255-g)*k,b+(255-b)*k)}
+/* effective box colours: own colour, else the parent's and every linked box's colour mixed together, then lightened */
+function bnColorMap(tasks){const by=new Map(tasks.map(t=>[t.id,t])),memo=new Map();
+  const nb=new Map(tasks.map(t=>[t.id,new Set()]));tasks.forEach(t=>(t.links||[]).forEach(id=>{if(id!==t.id&&nb.has(id)){nb.get(t.id).add(id);nb.get(id).add(t.id)}}));
+  const inh=(t,seen)=>{const src=[];if(t.parentId&&by.has(t.parentId))src.push(t.parentId);nb.get(t.id).forEach(id=>{if(!src.includes(id))src.push(id)});
+    const cs=src.filter(id=>!seen.has(id)).map(id=>eff(by.get(id),new Set([...seen,t.id]))).filter(Boolean);return cs.length?lightHex(mixHex(cs)):""};
+  const eff=(t,seen)=>{const own=col(t.boxColor,"");if(own)return own;if(seen.size===0&&memo.has(t.id))return memo.get(t.id);const v=inh(t,seen);if(seen.size===0)memo.set(t.id,v);return v};
+  const m=new Map();tasks.forEach(t=>m.set(t.id,eff(t,new Set())));m.inherit=id=>{const t=by.get(id);return t?inh(t,new Set()):""};return m}
+function colorPart(k,lab,cur,def,defLab="기본색"){return `<div class="field bnc-part" data-part="${k}"><div class="bnc-top"><span>${lab}</span><label class="bnc-def"><input type="checkbox" data-def ${cur?"":"checked"}> ${defLab}</label></div>${rgbEditor(k,cur||def)}<div class="swatches">${BN_SW.map(c=>`<button type="button" data-sw="${c}" style="--sw:${c}" aria-label="${c}"></button>`).join("")}</div></div>`}
+function bindColorParts(f,vals,paint){$$(".bnc-part",f).forEach(pt=>{const k=pt.dataset.part,w=$("[data-rgb]",pt);
+    w.addEventListener("input",e=>{vals[k]=readRgb(w,e.target);paint()});
+    $$("[data-sw]",pt).forEach(b=>b.addEventListener("click",()=>{setRgb(w,b.dataset.sw);vals[k]=b.dataset.sw;paint()}));
+    $("[data-def]",pt).addEventListener("change",e=>{vals[k]=e.target.checked?"":readRgb(w,$("[data-ch=r]",w));paint()})});
+  const sync=()=>$$(".bnc-part",f).forEach(pt=>{const v=vals[pt.dataset.part];$("[data-def]",pt).checked=!v;pt.classList.toggle("off",!v);$$("[data-sw]",pt).forEach(b=>b.classList.toggle("on",b.dataset.sw===v))});
+  return sync}
+function openBqColor(name){if(!myMember()){toast("로그인 후 사용할 수 있습니다.");return}const v={bq:bqColor(name),bqt:bqText(name)};
+  openDialog({title:`${name} 박스 색상`,desc:"업무현황에서 이 팀원 칸의 배경색과 글씨 색을 R·G·B 값이나 색 견본으로 바꿉니다. 팀원 모두에게 같은 색으로 보입니다.",
+    body:`<div class="bqc-prev" id="bqc-prev"><strong>${esc(name)}</strong><span>하는 업무 · 메모</span><div class="bqc-in">업무 칸</div></div>
+      ${colorPart("bq","박스 색",v.bq,"#FFFFFF")}${colorPart("bqt","글씨 색",v.bqt,"#0A0A0A","자동")}
       <div class="dlg-actions"><span class="spacer"></span><button type="button" class="btn" data-close>취소</button><button class="btn primary" type="submit">저장</button></div>`,
-    onMount(f){const node=$("#bnc-node",f),path=$(".bnc-prev path",f);
-      const paint=()=>{node.classList.toggle("has-bc",!!box);node.classList.toggle("bc-dark",!!box&&bnDark(box));node.classList.toggle("bc-light",!!box&&!bnDark(box));if(box)node.style.setProperty("--bc",box);else node.style.removeProperty("--bc");path.style.stroke=line||"";
-        $$(".bnc-part",f).forEach(pt=>{const v=pt.dataset.part==="box"?box:line;$("[data-def]",pt).checked=!v;pt.classList.toggle("off",!v);$$("[data-sw]",pt).forEach(b=>b.classList.toggle("on",b.dataset.sw===v))})};
-      const setv=(k,v)=>{if(k==="box")box=v;else line=v};
-      $$(".bnc-part",f).forEach(pt=>{const k=pt.dataset.part,w=$("[data-rgb]",pt);
-        w.addEventListener("input",e=>{setv(k,readRgb(w,e.target));paint()});
-        $$("[data-sw]",pt).forEach(b=>b.addEventListener("click",()=>{setRgb(w,b.dataset.sw);setv(k,b.dataset.sw);paint()}));
-        $("[data-def]",pt).addEventListener("change",e=>{if(e.target.checked)setv(k,"");else setv(k,readRgb(w,$("[data-ch=r]",w)));paint()})});
-      paint()},
+    onMount(f){const pv=$("#bqc-prev",f);let sync;
+      const paint=()=>{const c=v.bq;pv.classList.toggle("has-bqc",!!c);pv.classList.toggle("bqc-dark",!!c&&bnDark(c));if(c)pv.style.setProperty("--bqc",c);else pv.style.removeProperty("--bqc");
+        pv.classList.toggle("has-bqt",!!v.bqt);if(v.bqt)pv.style.setProperty("--bqt",v.bqt);else pv.style.removeProperty("--bqt");sync&&sync()};
+      sync=bindColorParts(f,v,paint);paint()},
+    onSubmit(){saveBqColor(name,v.bq,v.bqt);toast(`${name} 박스 색상을 저장했습니다`);render()}})}
+function openBnColor(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;
+  const v={box:col(t.boxColor,""),line:col(t.lineColor,""),text:col(t.textColor,"")};
+  const mine=S.tasks.filter(x=>x.person===t.person),cm=bnColorMap(mine),inh=cm.inherit(id);
+  const desc=(pid,acc=[])=>{mine.filter(x=>x.parentId===pid&&!acc.includes(x)).forEach(x=>{acc.push(x);desc(x.id,acc)});return acc};
+  const owned=desc(id).filter(x=>col(x.boxColor,""));
+  openDialog({title:"업무 색상",desc:`‘${t.title}’ 박스·선·글씨 색을 R·G·B 값이나 색 견본으로 바꿉니다. 색을 따로 넣지 않은 하위 업무는 상위 박스 색을 연하게 따라가고, 다른 박스와 연결되면 두 색이 섞입니다.`,
+    body:`<div class="bnc-prev"><div class="bnc-pa">상위 업무</div><svg viewBox="0 0 80 40" aria-hidden="true"><path d="M0 20C40 20 40 20 80 20"/></svg><div class="bn st-wait" id="bnc-node"><span class="bn-st">대기</span><div class="bn-t">${esc(t.title)}</div></div></div>
+      ${colorPart("box","박스 색",v.box,inh||"#FFFFFF",inh?"상위·연결 색 따라가기":"기본색")}${inh?`<p class="bnc-note">따라가는 색: <i style="--sw:${inh}"></i>${inh}</p>`:""}
+      ${colorPart("text","글씨 색",v.text,"#0A0A0A","자동")}${colorPart("line","선 색",v.line,"#6B6F6B")}
+      ${owned.length?`<label class="field"><span class="inline-check"><input type="checkbox" id="bnc-kids"> 하위 업무 ${owned.length}개에 직접 넣은 박스 색을 지우고 이 색을 연하게 따라가게 하기</span></label>`:""}
+      <div class="dlg-actions"><span class="spacer"></span><button type="button" class="btn" data-close>취소</button><button class="btn primary" type="submit">저장</button></div>`,
+    onMount(f){const node=$("#bnc-node",f),path=$(".bnc-prev path",f);let sync;
+      const paint=()=>{const bx=v.box||inh;node.classList.toggle("has-bc",!!bx);node.classList.toggle("bc-dark",!!bx&&bnDark(bx));node.classList.toggle("bc-light",!!bx&&!bnDark(bx));if(bx)node.style.setProperty("--bc",bx);else node.style.removeProperty("--bc");
+        node.classList.toggle("has-tc",!!v.text);if(v.text)node.style.setProperty("--tc",v.text);else node.style.removeProperty("--tc");path.style.stroke=v.line||"";sync&&sync()};
+      sync=bindColorParts(f,v,paint);paint()},
     onSubmit(f){const kids=$("#bnc-kids",f)?.checked,now=Date.now();
-      const desc=(pid,acc=[])=>{S.tasks.filter(x=>x.parentId===pid&&!acc.includes(x)).forEach(x=>{acc.push(x);desc(x.id,acc)});return acc};
-      [t,...(kids?desc(id):[])].forEach(x=>put("tasks",{...x,boxColor:box,lineColor:line,updatedAt:now}));
-      toast(kids?"업무와 하위 업무 색상을 바꿨습니다":"업무 색상을 바꿨습니다");render()}})}
+      put("tasks",{...t,boxColor:v.box,lineColor:v.line,textColor:v.text,updatedAt:now});
+      if(kids)owned.forEach(x=>put("tasks",{...x,boxColor:"",updatedAt:now}));
+      toast("업무 색상을 저장했습니다");render()}})}
+async function bnUnlink(key){const [kind,a,b]=String(key).split(":"),ta=S.tasks.find(x=>x.id===a);if(!ta)return;
+  if(kind==="pa"){const par=S.tasks.find(x=>x.id===ta.parentId);if(!await askConfirm(`‘${par?par.title:"상위 업무"}’ → ‘${ta.title}’ 연결을 해제할까요? 업무는 그대로 남습니다.`,"해제"))return;
+    const n=$(`.bn[data-bn="${CSS.escape(a)}"]`);put("tasks",{...ta,parentId:"",...(n?{x:n.offsetLeft,y:n.offsetTop}:{}),updatedAt:Date.now()})}
+  else{const tb=S.tasks.find(x=>x.id===b);if(!await askConfirm(`‘${ta.title}’ ↔ ‘${tb?tb.title:"업무"}’ 연결을 해제할까요?`,"해제"))return;
+    put("tasks",{...ta,links:(ta.links||[]).filter(x=>x!==b),updatedAt:Date.now()});if(tb&&Array.isArray(tb.links)&&tb.links.includes(a))put("tasks",{...tb,links:tb.links.filter(x=>x!==a),updatedAt:Date.now()})}
+  toast("연결을 해제했습니다");render()}
 function bnSelect(id){S.bsel=id||null;$$(".bn.sel").forEach(n=>{n.classList.remove("sel");const tl=n.querySelector(".bn-tools");if(tl)tl.parentNode.removeChild(tl)});
   const n=id&&$(`.bn[data-bn="${CSS.escape(id)}"]`);if(n){n.classList.add("sel");n.insertAdjacentHTML("beforeend",bnTools(id));n.focus({preventScroll:true})}}
 function bnToggleLink(a,b){if(!a||!b||a===b)return;const ta=S.tasks.find(x=>x.id===a),tb=S.tasks.find(x=>x.id===b);if(!ta||!tb)return;
@@ -1989,7 +2019,7 @@ const bnUp=()=>{if(!BD)return;const d=BD;BD=null;S.boardDrag=false;d.n.classList
   else if(S.bLink&&S.bLink!==d.id){const from=S.bLink;bnLinkMode(null);bnToggleLink(from,d.id)}
   else bnSelect(d.id)};
 document.addEventListener("pointerup",bnUp);document.addEventListener("pointercancel",bnUp);
-document.addEventListener("dblclick",e=>{const cv=e.target.closest(".bcv");if(!cv)return;const n=e.target.closest(".bn[data-bn]");
+document.addEventListener("dblclick",e=>{const cv=e.target.closest(".bcv");if(!cv||e.target.closest(".ln"))return;const n=e.target.closest(".bn[data-bn]");
   if(n){if(!n.classList.contains("draft")&&!e.target.closest("button"))bnEditExisting(n.dataset.bn);return}
   const live=$(`[data-bcv="${CSS.escape(cv.dataset.bcv)}"]`)||cv,r=live.querySelector(".bcv-stage").getBoundingClientRect();bnDraft(cv.dataset.bcv,e.clientX-r.left-50,e.clientY-r.top-20,"")});
 document.addEventListener("keydown",e=>{if(S.nav!=="team"||!S.bsel)return;const a=document.activeElement;if(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))return;if(dlg.open||$("#confirm").open)return;
@@ -2865,6 +2895,7 @@ document.addEventListener("click",async e=>{
   if((el=a("[data-bn-link]"))){bnLinkMode(el.dataset.bnLink);return}
   if((el=a("[data-bn-color]"))){openBnColor(el.dataset.bnColor);return}
   if((el=a("[data-bq-color]"))){openBqColor(el.dataset.bqColor);return}
+  if((el=a("[data-ln]"))){bnUnlink(el.dataset.ln);return}
   if((el=a("[data-bn-new]"))){bnNew(el.dataset.bnNew);return}
   if((el=a("[data-bn-child]"))){bnChild(el.dataset.bnChild);return}
   if((el=a("[data-bn-edit]"))){bnEditExisting(el.dataset.bnEdit);return}
