@@ -7,7 +7,7 @@
   "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
   "vars": {
     // 0이면 인원 제한 없음
-    "MAX_MEMBERS": "4"
+    "MAX_MEMBERS": "5"
   },
   "d1_databases": [
     {
