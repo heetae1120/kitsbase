@@ -1862,7 +1862,7 @@ const TASK_ST={wait:{l:"대기",n:"doing"},doing:{l:"진행 중",n:"done"},done:
 const memberByName=n=>S.members.find(m=>m.name===n)||null;
 function personKey(n){const m=memberByName(n);return m?m.id:"p:"+n}
 function boardMemos(n){const m=memberByName(n);return S.messages.filter(x=>x.to==="p:"+n||(m&&x.to===m.id)).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))}
-function renderTeam(){const me=myMember(),pl=projects();
+function renderTeam(){const me=myMember(),pl=projects();setTimeout(bnInheritMigrate,0);
   const quad=(name,i)=>{const m=memberByName(name),mine=!!me&&me.name===name;
     const tasks=S.tasks.filter(t=>t.person===name).sort((a,b)=>({doing:0,wait:1,done:2}[a.status]??1)-({doing:0,wait:1,done:2}[b.status]??1)||(b.createdAt||0)-(a.createdAt||0));
     const cnt=k=>tasks.filter(t=>(t.status||"wait")===k).length;
@@ -1985,6 +1985,12 @@ function openBnColor(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;
       put("tasks",{...t,boxColor:v.box,lineColor:v.line,textColor:v.text,updatedAt:now});
       if(kids)owned.forEach(x=>put("tasks",{...x,boxColor:"",updatedAt:now}));
       toast("업무 색상을 저장했습니다");render()}})}
+/* one-time: child boxes that were given exactly their parent's colour now follow the parent (lighter) instead */
+function bnInheritMigrate(){if(!S.loaded||!myMember()||S._inhMig)return;const d=bqDoc();if(d.inhMig){S._inhMig=true;return}S._inhMig=true;
+  const by=new Map(S.tasks.map(t=>[t.id,t])),now=Date.now();
+  const hit=S.tasks.filter(t=>t.id!=="_bq"&&t.parentId&&by.has(t.parentId)&&col(t.boxColor,"")&&col(t.boxColor,"")===col(by.get(t.parentId).boxColor,""));
+  put("tasks",{...d,id:"_bq",inhMig:now,updatedAt:now});hit.forEach(t=>put("tasks",{...t,boxColor:"",updatedAt:now}));
+  if(hit.length)toast(`기존 하위 업무 ${hit.length}개가 상위 박스 색을 연하게 따라가도록 바꿨습니다`)}
 async function bnUnlink(key){const [kind,a,b]=String(key).split(":"),ta=S.tasks.find(x=>x.id===a);if(!ta)return;
   if(kind==="pa"){const par=S.tasks.find(x=>x.id===ta.parentId);if(!await askConfirm(`‘${par?par.title:"상위 업무"}’ → ‘${ta.title}’ 연결을 해제할까요? 업무는 그대로 남습니다.`,"해제"))return;
     const n=$(`.bn[data-bn="${CSS.escape(a)}"]`);put("tasks",{...ta,parentId:"",...(n?{x:n.offsetLeft,y:n.offsetTop}:{}),updatedAt:Date.now()})}
